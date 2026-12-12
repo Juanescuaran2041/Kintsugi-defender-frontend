@@ -1,0 +1,15 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "Security Review Hook",
+      "trigger": "PostFileSave",
+      "description": "Revisa aspectos de seguridad en archivos .tsx y .ts al guardar",
+      "matcher": "\\.(tsx|ts)$",
+      "action": {
+        "type": "agent",
+        "prompt": "Se acaba de guardar un archivo TypeScript/TSX. Revisa el archivo guardado buscando problemas de seguridad. Reporta sólo los hallazgos que aplican; si no hay problemas, di \"🔒 Sin observaciones de seguridad\". Sé conciso y específico.\n\n**Aspectos a revisar:**\n\n1. **Secretos y credenciales hardcodeadas**: no debe haber API keys, tokens, contraseñas ni URLs de producción literales en el código. Las URLs de API deben provenir de `import.meta.env.VITE_*`.\n2. **XSS — `dangerouslySetInnerHTML`**: cualquier uso de `dangerouslySetInnerHTML` debe estar justificado y el contenido debe ser sanitizado.\n3. **Validación de entrada**: los datos que llegan de la API deben tratarse como no confiables; no se deben usar directamente en operaciones críticas sin validación.\n4. **Exposición de datos sensibles en logs**: `console.log` no debe imprimir tokens, hashes completos de evidencia u otros datos sensibles en texto plano.\n5. **Dependencias de CORS/seguridad en llamadas HTTP**: las llamadas Axios deben ir al cliente centralizado (`src/api/client.ts`); no crear instancias de Axios ad-hoc con configuraciones que omitan headers de seguridad.\n6. **`eval` y ejecución dinámica de código**: no debe haber uso de `eval()`, `new Function()` u otras formas de ejecución dinámica de código.\n7. **Autorización del Kill Switch**: la acción Kill Switch debe requerir confirmación explícita; no debe ejecutarse en un solo clic sin validación de intención.\n\nFormato de respuesta:\n- Para cada problema encontrado: `🚨 [Aspecto] — descripción breve del problema y cómo mitigarlo.`\n- Si todo está bien: `🔒 Sin observaciones de seguridad.`"
+      }
+    }
+  ]
+}

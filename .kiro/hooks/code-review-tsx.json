@@ -1,0 +1,15 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "Code Review Hook",
+      "trigger": "PostFileSave",
+      "description": "Revisa buenas prácticas de programación en archivos .tsx y .ts al guardar",
+      "matcher": "\\.(tsx|ts)$",
+      "action": {
+        "type": "agent",
+        "prompt": "Se acaba de guardar un archivo TypeScript/TSX. Revisa el archivo guardado y evalúa las siguientes buenas prácticas de programación. Reporta sólo los hallazgos que aplican; si no hay problemas, di \"✅ Sin observaciones de código\". Sé conciso.\n\n**Aspectos a revisar:**\n\n1. **Nombres descriptivos**: variables, funciones y componentes tienen nombres que expresan su propósito claramente.\n2. **Componentes pequeños y enfocados**: cada componente tiene una sola responsabilidad; si un componente hace demasiadas cosas, sugerirlo.\n3. **Separación de responsabilidades**: la lógica de negocio/API no está mezclada directamente en el JSX; se separa en hooks o funciones.\n4. **Documentación JSDoc/TSDoc**: las funciones públicas, hooks y props interfaces tienen comentarios TSDoc (al menos una línea de descripción).\n5. **Manejo de estados de carga y error**: los componentes que llaman a la API tienen estados `loading` y `error` gestionados explícitamente.\n6. **Cleanup de efectos**: los `useEffect` que crean timers, subscripciones o event listeners retornan una función de cleanup.\n7. **Tipado estricto**: no hay uso de `any` explícito ni casteos sin justificación; los tipos provienen de `src/types/api-types.ts`.\n8. **Sin props drilling excesivo**: si se pasan más de 3 niveles de props iguales, sugerir usar Context o refactorizar.\n\nFormato de respuesta:\n- Para cada problema encontrado: `⚠️ [Aspecto] — descripción breve del problema y sugerencia de mejora.`\n- Si todo está bien: `✅ Sin observaciones de código.`"
+      }
+    }
+  ]
+}
