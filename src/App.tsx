@@ -1,5 +1,6 @@
 import { Section } from './components/Section'
 import { RunList } from './components/RunList'
+import { ScoreGauge } from './components/ScoreGauge'
 import { KillSwitchButton } from './components/KillSwitchButton'
 import { DashboardProvider } from './context/DashboardProvider'
 
@@ -17,6 +18,7 @@ function App() {
         <nav aria-label="Runs" className="min-h-0 overflow-auto border-r border-line bg-sidebar">
           <Section title="Runs">
             <RunList />
+            <ScoreGauge />
           </Section>
         </nav>
         <main className="flex min-h-0 flex-col">
