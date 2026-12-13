@@ -42,7 +42,7 @@ flowchart LR
 | Parte | Estado |
 |---|---|
 | Base: cliente, backend simulado, estado y layout | ✅ Lista |
-| Pantallas | ⏳ Pendiente |
+| Pantallas | ✅ Lista |
 | Despliegue en S3 + CloudFront | ⏳ Pendiente |
 
 ## Desarrollo
