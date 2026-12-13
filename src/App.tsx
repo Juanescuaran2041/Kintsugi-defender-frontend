@@ -3,9 +3,11 @@ import { RunList } from './components/RunList'
 import { KillSwitchButton } from './components/KillSwitchButton'
 import { LiveConsole } from './components/LiveConsole'
 import { AttackMatrix } from './components/AttackMatrix'
+import { Timeline } from './components/Timeline'
+import { RecommendationList } from './components/RecommendationList'
+import { EvidenceVerifier } from './components/EvidenceVerifier'
+import { Verdict } from './components/Verdict'
 import { DashboardProvider } from './context/DashboardProvider'
-
-const Empty = ({ text }: { text: string }) => <p className="text-[13px] text-ink-2">{text}</p>
 
 /** Layout de tres paneles. Los componentes llegan en los grupos F1–F3. */
 function App() {
@@ -31,13 +33,16 @@ function App() {
         </main>
         <aside className="flex min-h-0 flex-col border-l border-line">
           <Section title="Línea de tiempo">
-            <Empty text="Sin eventos" />
+            <Timeline />
           </Section>
           <Section title="Recomendaciones" className="min-h-0 flex-1 overflow-auto">
-            <Empty text="Sin recomendaciones" />
+            <RecommendationList />
           </Section>
           <Section title="Evidencia">
-            <Empty text="Aún no hay paquete sellado" />
+            <EvidenceVerifier />
+          </Section>
+          <Section title="Veredicto">
+            <Verdict />
           </Section>
         </aside>
       </div>
