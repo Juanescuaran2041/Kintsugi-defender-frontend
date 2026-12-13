@@ -13,6 +13,7 @@ import type {
   TimelineResponse,
   VerifyEvidenceResponse,
 } from '../types/api-types'
+import { createMockAdapter } from './mock'
 
 export const TOKEN_KEY = 'kintsugi_token'
 
@@ -36,6 +37,7 @@ if (!baseURL && !isMock) {
 }
 
 export const api = axios.create({ baseURL, timeout: 10_000 })
+if (isMock) api.defaults.adapter = createMockAdapter()
 
 api.interceptors.request.use((config) => {
   if (!baseURL && !isMock) throw new ApiRequestError('La URL de la API no está configurada')
