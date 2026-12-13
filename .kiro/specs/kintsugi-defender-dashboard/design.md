@@ -1,5 +1,7 @@
 # Design Document
 
+> **Revisión 2026-12-12:** la sección *Decisiones* de `tasks.md` prevalece sobre este documento.
+
 ## Overview
 
 The Kintsugi Defender Dashboard is a Vite + React + TypeScript SPA that lets a security analyst monitor and control a live purple-team exercise in real time. It has no backend of its own — all state comes from the Python + AWS REST API. The UI uses a three-panel offensive-console aesthetic, Tailwind CSS dark mode, and periodic polling for live updates.

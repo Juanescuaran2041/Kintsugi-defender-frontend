@@ -1,5 +1,7 @@
 # Requirements Document
 
+> **Revisión 2026-12-12:** la sección *Decisiones* de `tasks.md` prevalece sobre este documento.
+
 ## Introduction
 
 El **Kintsugi Defender Dashboard** es una SPA construida con Vite + React + TypeScript que permite a un analista de seguridad visualizar y controlar en tiempo real el ciclo de un ejercicio de ataque-defensa automatizado. Dos agentes de IA (atacante y defensor) ejecutan el ciclo completo: atacar → investigar → recomendar → aprobar (humano) → aplicar → reatacar → puntaje antes/después. El dashboard expone ese ciclo con estética de consola ofensiva: paneles densos, log tipo terminal y acciones con un clic. No tiene backend propio; todo el estado proviene de la API REST del backend Python + AWS ya desplegada.
