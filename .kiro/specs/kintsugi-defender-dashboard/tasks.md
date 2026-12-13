@@ -41,7 +41,7 @@ El contrato de la API ya está fijado en `design.md`, así que el dashboard **no
 - [x] 0.3 `src/api/client.ts` según design.md con D3, D4, D5; `.env.example` con `VITE_API_BASE_URL` y `VITE_MOCK` — _R1, R10_
 - [x] 0.4 `src/api/mock.ts`: un run que recorre todos los estados, con timeline, recomendaciones, evidencia y puntaje — _design: API Contract_
 - [x] 0.5 `DashboardContext` + `usePolling` con cleanup (D6) — _R2, R3_
-- [ ] 0.6 Layout de tres paneles + barra superior (grid 240px / 1fr / 320px) — _R11_
+- [x] 0.6 Layout de tres paneles + barra superior (grid 240px / 1fr / 320px) — _R11_
 
 ## F1 — Panel izquierdo y barra superior
 
