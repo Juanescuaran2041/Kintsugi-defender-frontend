@@ -5,7 +5,7 @@ import { DashboardContext, STORAGE_KEY, dashboardReducer, isTerminal, parseRunId
 
 function init() {
   const runIds = parseRunIds(localStorage.getItem(STORAGE_KEY))
-  return { selectedRunId: runIds[0] ?? null, runIds, runStatusCache: {} }
+  return { selectedRunId: runIds[0] ?? null, runIds, runStatusCache: {}, statusError: null }
 }
 
 /** Único polling de estado de la app (D6). */
@@ -27,9 +27,15 @@ export function DashboardProvider({ children }: { children: ReactNode }) {
 
   const fetcher = useCallback(async () => {
     const runId = selectedRunId!
-    const status = await getRunStatus(runId)
-    dispatch({ type: 'UPDATE_STATUS', runId, status })
-    return status
+    try {
+      const status = await getRunStatus(runId)
+      dispatch({ type: 'UPDATE_STATUS', runId, status })
+      dispatch({ type: 'SET_STATUS_ERROR', error: null })
+      return status
+    } catch (err) {
+      dispatch({ type: 'SET_STATUS_ERROR', error: err instanceof Error ? err.message : 'Error desconocido' })
+      throw err
+    }
   }, [selectedRunId])
 
   const finished = isTerminal(state.runStatusCache[selectedRunId ?? '']?.status)

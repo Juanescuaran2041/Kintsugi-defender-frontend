@@ -1,6 +1,8 @@
 import { Section } from './components/Section'
 import { RunList } from './components/RunList'
 import { KillSwitchButton } from './components/KillSwitchButton'
+import { LiveConsole } from './components/LiveConsole'
+import { AttackMatrix } from './components/AttackMatrix'
 import { DashboardProvider } from './context/DashboardProvider'
 
 const Empty = ({ text }: { text: string }) => <p className="text-[13px] text-ink-2">{text}</p>
@@ -21,10 +23,10 @@ function App() {
         </nav>
         <main className="flex min-h-0 flex-col">
           <Section title="Cadena de ataque">
-            <Empty text="Selecciona un run" />
+            <AttackMatrix />
           </Section>
           <Section title="Consola" className="min-h-0 flex-1 overflow-auto">
-            <Empty text="Sin actividad" />
+            <LiveConsole />
           </Section>
         </main>
         <aside className="flex min-h-0 flex-col border-l border-line">

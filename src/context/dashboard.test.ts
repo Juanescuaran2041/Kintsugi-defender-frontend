@@ -3,7 +3,7 @@ import { dashboardReducer, parseRunIds } from './dashboard'
 
 describe('dashboard state', () => {
   it('adds a run first, selects it and never duplicates it', () => {
-    const start = { selectedRunId: 'a', runIds: ['a', 'b'], runStatusCache: {} }
+    const start = { selectedRunId: 'a', runIds: ['a', 'b'], runStatusCache: {}, statusError: null }
     expect(dashboardReducer(start, { type: 'ADD_RUN', runId: 'b' })).toMatchObject({
       selectedRunId: 'b',
       runIds: ['b', 'a'],

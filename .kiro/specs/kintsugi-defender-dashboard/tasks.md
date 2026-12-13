@@ -49,12 +49,12 @@ El contrato de la API ya está fijado en `design.md`, así que el dashboard **no
 
 - [x] 1.1 `RunList` + `RunListItem` + botón "New Run" (`live`/`replay`), persistencia en `localStorage` — _R2_
 - [x] 1.2 `KillSwitchButton` con confirmación, carga y error — _R7_
-- [ ] 1.3 `ScoreGauge` con "PENDING" y campo de token de operador (D5) — _R9_
+- [x] 1.3 `ScoreGauge` con "PENDING" y campo de token de operador (D5) — _R9_
 
 ## F2 — Panel central
 
-- [ ] 2.1 `LiveConsole`: decisiones del atacante (observación, razón, acción, resultado; rechazadas y fallback marcadas) y cambios de estado del defensor, colores, autoscroll (test de la derivación) — _R3_
-- [ ] 2.2 `AttackMatrix`: cinco técnicas, resultado inicial → reataque desde `tecnicas` (test del mapeo) — _R4_
+- [x] 2.1 `LiveConsole`: decisiones del atacante (observación, razón, acción, resultado; rechazadas y fallback marcadas) y cambios de estado del defensor, colores, autoscroll (test de la derivación) — _R3_
+- [x] 2.2 `AttackMatrix`: cinco técnicas, resultado inicial → reataque desde `tecnicas` (test del mapeo) — _R4_
 
 ## F3 — Panel derecho
 
