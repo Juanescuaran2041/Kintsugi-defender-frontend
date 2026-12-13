@@ -43,7 +43,7 @@ El contrato de la API ya está fijado en `design.md`, así que el dashboard **no
 - [x] 0.4 `src/api/mock.ts`: un run que recorre todos los estados, con timeline, recomendaciones, evidencia y puntaje — _design: API Contract_
 - [x] 0.5 `DashboardContext` + `usePolling` con cleanup (D6) — _R2, R3_
 - [x] 0.6 Layout de tres paneles + barra superior (grid 240px / 1fr / 320px) — _R11_
-- [ ] 0.7 Tipos y mock de `decisiones` y `veredicto`, con una propuesta rechazada de ejemplo (D11) — _R3_
+- [x] 0.7 Tipos y mock de `decisiones` y `veredicto`, con una propuesta rechazada de ejemplo (D11) — _R3_
 
 ## F1 — Panel izquierdo y barra superior
 
