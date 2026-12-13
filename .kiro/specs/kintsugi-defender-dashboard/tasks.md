@@ -30,6 +30,7 @@ El contrato de la API ya está fijado en `design.md`, así que el dashboard **no
 | D7 | El hash de evidencia se muestra **después** de verificar: ningún endpoint lo devuelve antes (ajusta R8.1). |
 | D8 | El "título" de una recomendación es `descripcion` (ajusta R6.2). La lista de runs sale de `localStorage` (ajusta R2.1). |
 | D9 | Estados válidos: los diez de `RunStatus`. No existen `running` ni `stopped`. |
+| D10 | La apariencia la definen `.kiro/steering/ui.md` y `design/prototype.html`; prevalecen sobre la paleta y las pestañas de design.md. |
 
 ## Tasks
 

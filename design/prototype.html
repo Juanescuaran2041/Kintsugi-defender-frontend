@@ -1,0 +1,200 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kintsugi Defender: prediseño</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<style>
+:root{--sidebar:#0f0f10;--page:#141415;--card:#19191b;--raised:#232325;--line:rgb(237 237 237/.08);--ink:#ededed;--ink-2:#a1a1a6;--muted:#85858b;--gold:#d8a84e;--attack:#e5484d;--defend:#5b9dee;--ok:#4cc38a;--mono:"IBM Plex Mono",Consolas,monospace}
+*{box-sizing:border-box;margin:0}
+body{font:14px/20px "IBM Plex Sans",system-ui,sans-serif;background:var(--page);color:var(--ink);height:100vh;min-width:1280px;display:grid;grid:64px 1fr/240px 1fr 320px;font-variant-numeric:tabular-nums}
+button,input,select{font:inherit;color:inherit}
+button{height:32px;padding:0 12px;border-radius:8px;border:1px solid var(--line);background:var(--raised);cursor:pointer;transition:background-color .15s,border-color .15s}
+button:hover:not(:disabled){border-color:var(--muted)}
+button:disabled{opacity:.5;cursor:default}
+:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.primary{background:var(--gold);border-color:var(--gold);color:#171205;font-weight:500}
+.mono{font-family:var(--mono);font-size:12px}
+.muted{color:var(--muted);font-size:12px}
+.sec{color:var(--ink-2);font-size:13px}
+h2{font-size:13px;font-weight:600;margin-bottom:8px}
+[hidden]{display:none!important}
+
+header{grid-column:1/-1;display:flex;align-items:center;gap:32px;padding:0 24px;border-bottom:1px solid var(--line);background:var(--sidebar)}
+header h1{font-size:16px;font-weight:600;width:184px}
+.score{display:flex;align-items:center;gap:16px}
+.score b{font-size:32px;line-height:1;font-weight:500}
+.score>div{display:flex;align-items:baseline;gap:8px}
+.seam{width:72px;height:16px;stroke:var(--line);stroke-width:1.5;fill:none}
+.done .seam{stroke:var(--gold)}
+.token{margin-left:auto;display:flex;gap:8px;align-items:center}
+input{height:32px;width:176px;padding:0 12px;border-radius:8px;border:1px solid var(--line);background:var(--page)}
+
+nav{background:var(--sidebar);border-right:1px solid var(--line);padding:16px;display:flex;flex-direction:column;gap:24px;overflow:auto}
+.kill{width:100%;height:40px;background:transparent;border-color:var(--attack);color:var(--attack);font-weight:600}
+.kill:hover:not(:disabled){background:rgb(229 72 77/.12);border-color:var(--attack)}
+.run{display:block;width:100%;height:auto;text-align:left;padding:8px 12px;background:transparent;border-color:transparent}
+.run[aria-current]{background:var(--raised)}
+.run span{display:flex;align-items:center;gap:8px}
+.dot{width:6px;height:6px;border-radius:50%;background:var(--muted)}
+.dot.live{background:var(--attack);animation:blink 1.6s ease-in-out infinite}
+.dot.wait{background:var(--gold)}
+@keyframes blink{50%{opacity:.3}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+main{min-height:0;display:flex;flex-direction:column;gap:16px;padding:16px 24px}
+.chain{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+.tech{padding:12px;border-radius:12px;border:1px solid var(--line);background:var(--card);min-width:0}
+.tech p{font-size:13px;line-height:16px;height:32px;margin:4px 0 8px}
+.tech em{font-style:normal;font-size:12px;color:var(--muted)}
+.tech[data-s=executed]{border-color:rgb(229 72 77/.5)}
+.tech[data-s=executed] em{color:var(--attack)}
+.tech[data-s=detected]{border-color:rgb(76 195 138/.5)}
+.tech[data-s=detected] em{color:var(--ok)}
+.console{flex:1;min-height:0;display:flex;flex-direction:column;border:1px solid var(--line);border-radius:12px;background:var(--sidebar)}
+.console h2{display:flex;justify-content:space-between;margin:0;padding:12px 16px;border-bottom:1px solid var(--line)}
+.log{flex:1;overflow:auto;padding:12px 16px;list-style:none;font:12px/24px var(--mono)}
+.log li{display:grid;grid-template-columns:72px 72px 1fr;gap:8px}
+.log time{color:var(--muted)}
+.attack{color:var(--attack)}.defend{color:var(--defend)}.system{color:var(--ink-2)}
+
+aside{min-height:0;display:flex;flex-direction:column;border-left:1px solid var(--line)}
+aside .grow{flex:1;min-height:0;overflow:auto}
+aside section{padding:16px;border-bottom:1px solid var(--line)}
+.events{list-style:none;padding:0}
+.events li{display:grid;grid-template-columns:56px 1fr auto;gap:8px;padding:4px 0}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:8px}
+.card header{all:unset;display:flex;justify-content:space-between;margin-bottom:4px}
+.risk-critico{color:var(--attack)}
+.card p{font-size:13px;margin-bottom:8px}
+.card pre{font:12px/16px var(--mono);background:var(--sidebar);border-radius:8px;padding:8px;overflow:auto;margin:8px 0}
+summary{cursor:pointer;font-size:12px;color:var(--ink-2)}
+.actions{display:flex;gap:8px;margin-top:8px}
+.actions button{flex:1}
+.repaired{display:flex;align-items:center;gap:8px;color:var(--gold);font-size:13px;margin-top:8px}
+.repaired .seam{stroke:var(--gold);width:48px}
+.err{color:var(--attack);font-size:13px;margin-bottom:8px}
+
+dialog{margin:auto;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:24px;width:360px}
+dialog::backdrop{background:rgb(0 0 0/.6)}
+.demo{position:fixed;left:8px;flex-direction:column;bottom:16px;display:flex;gap:8px;align-items:center;background:var(--raised);border:1px solid var(--line);border-radius:12px;padding:8px 12px}
+.demo select{background:var(--page);border:1px solid var(--line);border-radius:8px;height:28px}
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Kintsugi Defender</h1>
+  <div class="score" id="score">
+    <div><span class="sec">Antes</span><b id="before">–</b></div>
+    <svg class="seam" viewBox="0 0 72 16" aria-hidden="true"><path d="M0 9 14 7l7 4 11-8 8 9 12-3 6 2 14-3"/></svg>
+    <div><span class="sec">Después</span><b id="after">–</b><span class="sec" id="delta">Pendiente</span></div>
+  </div>
+  <label class="token"><span class="sec">Token de operador</span><input type="password" value="demo-token"></label>
+</header>
+
+<nav aria-label="Runs">
+  <button class="kill" id="kill">Detener ejecución</button>
+  <div>
+    <h2>Runs</h2>
+    <button class="run" aria-current="true"><span class="mono">550e8400</span><span class="muted"><i class="dot" id="dot"></i><span id="status"></span></span></button>
+    <button class="run"><span class="mono">1c9a77f2</span><span class="muted"><i class="dot"></i>Completado, ayer</span></button>
+  </div>
+  <button>Nuevo run en replay</button>
+</nav>
+
+<main>
+  <section aria-label="Cadena de técnicas MITRE ATT&CK">
+    <h2>Cadena de ataque</h2>
+    <div class="chain" id="chain"></div>
+  </section>
+  <section class="console">
+    <h2>Consola <span class="muted" id="poll"></span></h2>
+    <ol class="log" id="log" aria-live="polite"></ol>
+  </section>
+</main>
+
+<aside>
+  <section><h2>Línea de tiempo</h2><ul class="events" id="events"></ul></section>
+  <section class="grow"><h2>Recomendaciones</h2><div id="recs"></div></section>
+  <section>
+    <h2>Evidencia</h2>
+    <p class="sec" id="evidence">Aún no hay paquete sellado</p>
+    <div class="actions"><button id="verify">Verificar integridad</button></div>
+  </section>
+</aside>
+
+<dialog id="confirm">
+  <h2>Detener la ejecución activa</h2>
+  <p class="sec">El atacante se detiene antes del siguiente paso y el run queda como interrumpido.</p>
+  <form method="dialog" class="actions"><button value="">Cancelar</button><button class="kill" value="yes">Detener</button></form>
+</dialog>
+
+<label class="demo"><span class="muted">Estado del prototipo</span>
+  <select id="state">
+    <option value="attacking">Atacando</option>
+    <option value="awaiting_approval" selected>Esperando aprobación</option>
+    <option value="completed">Completado</option>
+    <option value="offline">API caída</option>
+  </select>
+</label>
+
+<script>
+const $ = id => document.getElementById(id);
+const tech = [["T1078.004","Clave IAM filtrada"],["T1087.004","Descubrir cuentas"],["T1526","Descubrir servicios"],["T1530","Leer datos en S3"],["T1098.001","Escalar privilegios"]];
+const events = [["10:31:02","GetCallerIdentity","T1078.004"],["10:31:04","ListUsers","T1087.004"],["10:31:06","ListBuckets","T1526"],["10:31:09","GetObject","T1530"],["10:31:12","AttachUserPolicy","T1098.001"]];
+const log = [
+  ["10:30:58","attack","Atacante","Run iniciado en modo replay"],
+  ["10:31:09","attack","Atacante","GetObject sobre el bucket señuelo: permitido"],
+  ["10:31:12","attack","Atacante","AttachUserPolicy: AccessDenied"],
+  ["10:31:20","defend","Defensor","Investigando 5 eventos de CloudTrail"],
+  ["10:32:05","defend","Defensor","2 recomendaciones esperan tu decisión"],
+  ["10:34:40","system","Sistema","Run completado. Puntaje 31 → 78"]];
+const recs = () => [
+  {risk:"Riesgo crítico",cls:"risk-critico",text:"Negar la lectura del bucket señuelo al usuario filtrado",why:"Evento GetObject a las 10:31:09",code:'{"Effect": "Deny",\n "Action": "s3:GetObject",\n "Resource": "arn:aws:s3:::decoy/*"}'},
+  {risk:"Riesgo medio",cls:"sec",text:"Alarma ante AttachUserPolicy denegado",why:"Evento AttachUserPolicy a las 10:31:12",code:'{"eventName": "AttachUserPolicy",\n "errorCode": "AccessDenied"}'}];
+const names = {attacking:"Atacando",awaiting_approval:"Esperando aprobación",completed:"Completado",interrupted:"Interrumpido",offline:"Esperando aprobación"};
+const seam = '<svg class="seam" viewBox="0 0 72 16" aria-hidden="true"><path d="M0 9 14 7l7 4 11-8 8 9 12-3 6 2 14-3"/></svg>';
+let state = "awaiting_approval";
+
+function render(next) {
+  state = next;
+  if (names[state] && state !== "interrupted") $("state").value = state;
+  const early = state === "attacking", done = state === "completed";
+  const shown = early ? 3 : 5;
+  $("status").textContent = names[state];
+  $("dot").className = "dot " + (early ? "live" : state === "awaiting_approval" ? "wait" : "");
+  $("kill").disabled = done || state === "interrupted";
+  $("score").classList.toggle("done", done);
+  $("before").textContent = done ? 31 : "–";
+  $("after").textContent = done ? 78 : "–";
+  $("delta").textContent = done ? "+47" : "Pendiente";
+  $("chain").innerHTML = tech.map(([id,name],i) => {
+    const s = i >= shown ? "none" : done ? "detected" : "executed";
+    return `<div class="tech" data-s="${s}"><span class="mono">${id}</span><p>${name}</p><em>${{none:"Sin ejecutar",executed:"Ejecutada",detected:"Detectada"}[s]}</em></div>`;
+  }).join("");
+  $("log").innerHTML = log.slice(0, early ? 2 : done ? 6 : 5).map(([t,c,who,msg]) => `<li><time>${t}</time><span class="${c}">${who}</span><span>${msg}</span></li>`).join("")
+    + (state === "offline" ? '<li><time>10:32:11</time><span class="system">Sistema</span><span class="attack">La API no responde. Reintentando cada 2 s</span></li>' : "");
+  $("poll").textContent = done ? "Sin actualización" : state === "offline" ? "Datos de hace 14 s" : "Actualiza cada 2 s";
+  $("events").innerHTML = events.slice(0, shown).map(([t,n,id]) => `<li><time class="muted mono">${t}</time><span class="mono">${n}</span><span class="muted mono">${id}</span></li>`).join("");
+  $("recs").innerHTML = early ? '<p class="sec">Aparecen cuando el defensor termina de investigar</p>' : recs().map(r => `
+    <article class="card">
+      <header><span class="${r.cls}">${r.risk}</span></header>
+      <p>${r.text}<br><span class="muted">${r.why}</span></p>
+      <details><summary>Ver el cambio exacto</summary><pre>${r.code}</pre></details>
+      ${done ? `<div class="repaired">${seam}Aplicada</div>` : '<div class="actions"><button class="primary" data-d="Aprobada">Aprobar</button><button data-d="Rechazada">Rechazar</button></div>'}
+    </article>`).join("");
+  $("verify").disabled = !done;
+  $("evidence").textContent = done ? "Paquete sellado, sin verificar" : "Aún no hay paquete sellado";
+}
+
+$("state").onchange = e => render(e.target.value);
+$("recs").onclick = e => { const d = e.target.dataset.d; if (d) e.target.parentElement.outerHTML = `<p class="sec">${d}</p>`; };
+$("verify").onclick = () => $("evidence").innerHTML = '<span style="color:var(--ok)">Evidencia válida</span><br><span class="mono">sha256 a1b2c3d4…9f0e</span>';
+$("kill").onclick = () => $("confirm").showModal();
+$("confirm").onclose = () => { if ($("confirm").returnValue === "yes") render("interrupted"); $("confirm").returnValue = ""; };
+render(new URLSearchParams(location.search).get("state") || state);
+</script>
+</body>
+</html>
