@@ -45,6 +45,29 @@ export interface RunStatusResponse {
   score_before: number | null
   score_after: number | null
   tecnicas: TechniqueResult[]
+  decisiones?: DecisionAtacante[]
+  veredicto?: Veredicto | null
+}
+
+export interface DecisionAtacante {
+  paso: number
+  fase: string
+  observacion: string
+  razonamiento: string
+  tecnica_propuesta: string
+  aceptada: boolean
+  motivo_rechazo?: string | null
+  origen: 'llm' | 'fallback'
+  resultado?: string | null
+  timestamp: string
+}
+
+export interface Veredicto {
+  resultado: 'compromiso_confirmado' | 'intento_bloqueado' | 'sin_evidencia'
+  severidad: string
+  resumen: string
+  tecnicas: string[]
+  evidencia_event_ids: string[]
 }
 
 export interface TimelineEntry {

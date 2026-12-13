@@ -7,12 +7,14 @@ export interface DashboardState {
   selectedRunId: string | null
   runIds: string[]
   runStatusCache: Record<string, RunStatusResponse>
+  statusError: string | null
 }
 
 export type DashboardAction =
   | { type: 'SELECT_RUN'; runId: string }
   | { type: 'ADD_RUN'; runId: string }
   | { type: 'UPDATE_STATUS'; runId: string; status: RunStatusResponse }
+  | { type: 'SET_STATUS_ERROR'; error: string | null }
 
 export function dashboardReducer(state: DashboardState, action: DashboardAction): DashboardState {
   switch (action.type) {
@@ -26,6 +28,8 @@ export function dashboardReducer(state: DashboardState, action: DashboardAction)
       }
     case 'UPDATE_STATUS':
       return { ...state, runStatusCache: { ...state.runStatusCache, [action.runId]: action.status } }
+    case 'SET_STATUS_ERROR':
+      return { ...state, statusError: action.error }
   }
 }
 
