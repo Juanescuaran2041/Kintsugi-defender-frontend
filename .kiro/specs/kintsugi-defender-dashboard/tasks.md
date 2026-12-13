@@ -21,7 +21,7 @@ El contrato de la API ya está fijado en `design.md`, así que el dashboard **no
 
 | # | Decisión |
 |---|---|
-| D1 | **Solo existen los endpoints de design.md.** No hay lista de runs, logs, técnicas ni eventos: los runs se guardan en `localStorage`, la consola se deriva del estado y la matriz de `tecnicas` en la respuesta de status (`[{id, inicial, reataque}]`, backend D15), no de la timeline. |
+| D1 | **Solo existen los endpoints de design.md.** No hay lista de runs, logs, técnicas ni eventos: los runs se guardan en `localStorage`, la consola se deriva del estado y la matriz de `tecnicas` en la respuesta de status (`[{id, inicial, reataque, explicacion}]`, backend D15), no de la timeline. |
 | D2 | **Tailwind v4**: plugin `@tailwindcss/vite`, `@import "tailwindcss"` y colores en `@theme`. Sin `tailwind.config.ts`, PostCSS ni directivas `@tailwind`. |
 | D3 | El interceptor conserva `status` y el cuerpo del error. El de design.md los descarta y rompería `EVIDENCE_TAMPERED` (hashes) y `SCORE_NOT_READY`. |
 | D4 | Sin `VITE_API_BASE_URL` (y sin mock), el cliente rechaza las peticiones sin enviarlas (R1.2). |
