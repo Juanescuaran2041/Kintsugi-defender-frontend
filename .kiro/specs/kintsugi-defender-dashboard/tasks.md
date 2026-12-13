@@ -31,6 +31,7 @@ El contrato de la API ya está fijado en `design.md`, así que el dashboard **no
 | D8 | El "título" de una recomendación es `descripcion` (ajusta R6.2). La lista de runs sale de `localStorage` (ajusta R2.1). |
 | D9 | Estados válidos: los diez de `RunStatus`. No existen `running` ni `stopped`. |
 | D10 | `.kiro/steering/ui.md` y `design/prototype.html` prevalecen sobre **todo** lo visual de design.md y requirements.md: colores, textos, mayúsculas, animación, medidas y pestañas. |
+| D11 | El status trae `decisiones` (bitácora del atacante: `paso, fase, observacion, razonamiento, tecnica_propuesta, aceptada, motivo_rechazo, origen, resultado, timestamp`) y `veredicto` (`resultado, severidad, resumen, tecnicas, evidencia_event_ids`) o `null` (backend D20–D22). La consola muestra **las decisiones**: qué vio, por qué decidió, qué hizo y qué pasó, incluidas las rechazadas. |
 
 ## Tasks
 
@@ -42,6 +43,7 @@ El contrato de la API ya está fijado en `design.md`, así que el dashboard **no
 - [x] 0.4 `src/api/mock.ts`: un run que recorre todos los estados, con timeline, recomendaciones, evidencia y puntaje — _design: API Contract_
 - [x] 0.5 `DashboardContext` + `usePolling` con cleanup (D6) — _R2, R3_
 - [x] 0.6 Layout de tres paneles + barra superior (grid 240px / 1fr / 320px) — _R11_
+- [ ] 0.7 Tipos y mock de `decisiones` y `veredicto`, con una propuesta rechazada de ejemplo (D11) — _R3_
 
 ## F1 — Panel izquierdo y barra superior
 
@@ -51,13 +53,14 @@ El contrato de la API ya está fijado en `design.md`, así que el dashboard **no
 
 ## F2 — Panel central
 
-- [ ] 2.1 `LiveConsole`: entradas derivadas de cambios de estado, colores, autoscroll (test de la derivación) — _R3_
+- [ ] 2.1 `LiveConsole`: decisiones del atacante (observación, razón, acción, resultado; rechazadas y fallback marcadas) y cambios de estado del defensor, colores, autoscroll (test de la derivación) — _R3_
 - [ ] 2.2 `AttackMatrix`: cinco técnicas, resultado inicial → reataque desde `tecnicas` (test del mapeo) — _R4_
 
 ## F3 — Panel derecho
 
 - [ ] 3.1 `Timeline`: merge por `hallazgo_id`, orden ascendente (test del merge) — _R5_
 - [ ] 3.2 `RecommendationCard`: aprobar/rechazar, reversión si falla, mostrar `cambio_concreto` para decidir — _R6_
+- [ ] 3.4 `Verdict`: veredicto del defensor con severidad y sus eventos de evidencia (D11) — _R3_
 - [ ] 3.3 `EvidenceVerifier`: válido, alterado y error (D7) — _R8_
 
 ## F4 — Integración y pulido
@@ -84,7 +87,7 @@ El contrato de la API ya está fijado en `design.md`, así que el dashboard **no
     { "wave": 2, "tasks": ["0.2"] },
     { "wave": 3, "tasks": ["0.3", "0.4"] },
     { "wave": 4, "tasks": ["0.5", "0.6"] },
-    { "wave": 5, "tasks": ["1.1", "1.2", "1.3", "2.1", "2.2", "3.1", "3.2", "3.3"] },
+    { "wave": 5, "tasks": ["1.1", "1.2", "1.3", "2.1", "2.2", "3.1", "3.2", "3.3", "3.4"] },
     { "wave": 6, "tasks": ["4.1", "4.2"] },
     { "wave": 7, "tasks": ["5.1"] },
     { "wave": 8, "tasks": ["5.2", "5.3"] },
