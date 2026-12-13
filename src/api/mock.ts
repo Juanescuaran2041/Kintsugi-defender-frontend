@@ -1,11 +1,13 @@
 /** Backend simulado (VITE_MOCK=1): un run que avanza solo según el reloj. */
 import { AxiosError, type AxiosAdapter, type AxiosResponse, type InternalAxiosRequestConfig } from 'axios'
 import type {
+  DecisionAtacante,
   RecommendationItem,
   RunStatus,
   TechniqueOutcome,
   TechniqueResult,
   TimelineEntry,
+  Veredicto,
 } from '../types/api-types'
 
 interface MockRun {
@@ -81,6 +83,59 @@ const scores = (run: MockRun) => ({
   after: 23 + (approved(run, 'rec-1') ? 14 : 0) + (approved(run, 'rec-2') ? 7 : 0),
 })
 
+const decisiones = (run: MockRun, now: number): DecisionAtacante[] => {
+  const done = statusOf(run, now) === 'completed'
+  const n = done ? TECHNIQUES.length : executed(run, now)
+  const lista: DecisionAtacante[] = TECHNIQUES.slice(0, n).map(([id, , explicacion], i) => {
+    const paso = i + 1
+    const inicial: TechniqueOutcome | null = id === 'T1098.001' ? 'blocked' : 'success'
+    const resultado = inicial === 'success' ? 'ok' : inicial === 'blocked' ? 'access_denied' : 'error'
+    return {
+      paso,
+      fase: 'initial',
+      observacion: `Evalua si ${id} es ejecutable en el laboratorio`,
+      razonamiento: explicacion ?? id,
+      tecnica_propuesta: id,
+      aceptada: true,
+      motivo_rechazo: null,
+      origen: 'llm' as const,
+      resultado,
+      timestamp: new Date(run.createdAt + (i + 1) * STEP).toISOString(),
+    }
+  })
+  // Ejemplo de propuesta rechazada en reattack (D11: la consola muestra tambien las rechazadas).
+  if (done) {
+    lista.push({
+      paso: n + 1,
+      fase: 'reattack',
+      observacion: 'Intento de repetir la tecnica de clave filtrada tras aplicar remediaciones',
+      razonamiento: 'El atacante probeo nuevamente T1078.004 despues de aplicar las acciones de defensa',
+      tecnica_propuesta: 'T1078.004',
+      aceptada: false,
+      motivo_rechazo: 'ya_ejecutada_en_fase',
+      origen: 'llm' as const,
+      resultado: null,
+      timestamp: new Date(run.createdAt + (n + 1) * STEP).toISOString(),
+    })
+  }
+  return lista
+}
+
+const veredicto = (run: MockRun, now: number): Veredicto | null => {
+  if (statusOf(run, now) !== 'completed') return null
+  const bloqueada = TECHNIQUES.some(([id]) => id === 'T1098.001')
+  const resultado: Veredicto['resultado'] = bloqueada ? 'intento_bloqueado' : 'compromiso_confirmado'
+  return {
+    resultado,
+    severidad: bloqueada ? 'media' : 'alta',
+    resumen: bloqueada
+      ? 'El ataque fue contenido: la tecnica de escalada de privilegios quedo bloqueada.'
+      : 'Se confirmaron indicadores de compromiso en el laboratorio.',
+    tecnicas: TECHNIQUES.map(([id]) => id),
+    evidencia_event_ids: ['evt-4', 'evt-5'],
+  }
+}
+
 const timeline = (run: MockRun, now: number): TimelineEntry[] =>
   TECHNIQUES.slice(0, executed(run, now)).map(([id, event, explicacion], i) => ({
     hallazgo_id: `hal-${i + 1}`,
@@ -142,6 +197,8 @@ export function createMockAdapter(now: () => number = Date.now): AxiosAdapter {
         score_before: done ? scores(run).before : null,
         score_after: done ? scores(run).after : null,
         tecnicas: techniques(run, at),
+        decisiones: decisiones(run, at),
+        veredicto: veredicto(run, at),
       })
     }
     if (action === 'timeline') return reply(200, { run_id: run.id, timeline: timeline(run, at) })
