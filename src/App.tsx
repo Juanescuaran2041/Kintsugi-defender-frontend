@@ -1,4 +1,5 @@
 import { Section } from './components/Section'
+import { RunList } from './components/RunList'
 import { DashboardProvider } from './context/DashboardProvider'
 
 const Empty = ({ text }: { text: string }) => <p className="text-[13px] text-ink-2">{text}</p>
@@ -13,7 +14,7 @@ function App() {
         </header>
         <nav aria-label="Runs" className="min-h-0 overflow-auto border-r border-line bg-sidebar">
           <Section title="Runs">
-            <Empty text="Aún no hay runs" />
+            <RunList />
           </Section>
         </nav>
         <main className="flex min-h-0 flex-col">

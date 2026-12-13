@@ -47,7 +47,7 @@ El contrato de la API ya está fijado en `design.md`, así que el dashboard **no
 
 ## F1 — Panel izquierdo y barra superior
 
-- [ ] 1.1 `RunList` + `RunListItem` + botón "New Run" (`live`/`replay`), persistencia en `localStorage` — _R2_
+- [x] 1.1 `RunList` + `RunListItem` + botón "New Run" (`live`/`replay`), persistencia en `localStorage` — _R2_
 - [ ] 1.2 `KillSwitchButton` con confirmación, carga y error — _R7_
 - [ ] 1.3 `ScoreGauge` con "PENDING" y campo de token de operador (D5) — _R9_
 
