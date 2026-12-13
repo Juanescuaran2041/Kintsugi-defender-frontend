@@ -66,7 +66,7 @@ El contrato de la API ya está fijado en `design.md`, así que el dashboard **no
 ## F4 — Integración y pulido
 
 - [ ] 4.1 Probar contra la API real en `replay`, incluida API caída y token incorrecto — _R10_
-- [ ] 4.2 Pulido según `ui.md` y comprobación a 1280×720 y 1920 px — _R11_
+- [x] 4.2 Pulido según `ui.md` y comprobación a 1280×720 y 1920 px — _R11_
 
 ## F5 — Despliegue
 
