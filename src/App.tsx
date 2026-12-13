@@ -1,5 +1,6 @@
 import { Section } from './components/Section'
 import { RunList } from './components/RunList'
+import { KillSwitchButton } from './components/KillSwitchButton'
 import { DashboardProvider } from './context/DashboardProvider'
 
 const Empty = ({ text }: { text: string }) => <p className="text-[13px] text-ink-2">{text}</p>
@@ -9,8 +10,9 @@ function App() {
   return (
     <DashboardProvider>
       <div className="grid h-screen grid-cols-[240px_1fr_320px] grid-rows-[64px_1fr]">
-        <header className="col-span-3 flex items-center border-b border-line bg-sidebar px-6">
+        <header className="col-span-3 flex items-center justify-between border-b border-line bg-sidebar px-6">
           <h1 className="text-base font-semibold">Kintsugi Defender</h1>
+          <KillSwitchButton />
         </header>
         <nav aria-label="Runs" className="min-h-0 overflow-auto border-r border-line bg-sidebar">
           <Section title="Runs">
