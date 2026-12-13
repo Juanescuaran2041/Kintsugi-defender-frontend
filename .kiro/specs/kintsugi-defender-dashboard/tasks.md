@@ -37,7 +37,7 @@ El contrato de la API ya está fijado en `design.md`, así que el dashboard **no
 ## F0 — Base
 
 - [x] 0.1 Limpiar la plantilla de Vite, instalar Tailwind v4 y Vitest (`npm test`), definir el tema (D2) — _R11_
-- [ ] 0.2 `src/types/api-types.ts` según design.md, más `tecnicas` en el status (D1) — _R2–R9_
+- [x] 0.2 `src/types/api-types.ts` según design.md, más `tecnicas` en el status (D1) — _R2–R9_
 - [ ] 0.3 `src/api/client.ts` según design.md con D3, D4, D5; `.env.example` con `VITE_API_BASE_URL` y `VITE_MOCK` — _R1, R10_
 - [ ] 0.4 `src/api/mock.ts`: un run que recorre todos los estados, con timeline, recomendaciones, evidencia y puntaje — _design: API Contract_
 - [ ] 0.5 `DashboardContext` + `usePolling` con cleanup (D6) — _R2, R3_
