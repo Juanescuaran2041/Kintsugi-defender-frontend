@@ -21,7 +21,7 @@ El contrato de la API ya está fijado en `design.md`, así que el dashboard **no
 
 | # | Decisión |
 |---|---|
-| D1 | **Solo existen los endpoints de design.md.** No hay lista de runs, logs, técnicas ni eventos: los runs se guardan en `localStorage`, la consola se deriva del estado y la matriz de la timeline. |
+| D1 | **Solo existen los endpoints de design.md.** No hay lista de runs, logs, técnicas ni eventos: los runs se guardan en `localStorage`, la consola se deriva del estado y la matriz de `tecnicas` en la respuesta de status (`[{id, inicial, reataque}]`, backend D15), no de la timeline. |
 | D2 | **Tailwind v4**: plugin `@tailwindcss/vite`, `@import "tailwindcss"` y colores en `@theme`. Sin `tailwind.config.ts`, PostCSS ni directivas `@tailwind`. |
 | D3 | El interceptor conserva `status` y el cuerpo del error. El de design.md los descarta y rompería `EVIDENCE_TAMPERED` (hashes) y `SCORE_NOT_READY`. |
 | D4 | Sin `VITE_API_BASE_URL` (y sin mock), el cliente rechaza las peticiones sin enviarlas (R1.2). |
@@ -30,14 +30,14 @@ El contrato de la API ya está fijado en `design.md`, así que el dashboard **no
 | D7 | El hash de evidencia se muestra **después** de verificar: ningún endpoint lo devuelve antes (ajusta R8.1). |
 | D8 | El "título" de una recomendación es `descripcion` (ajusta R6.2). La lista de runs sale de `localStorage` (ajusta R2.1). |
 | D9 | Estados válidos: los diez de `RunStatus`. No existen `running` ni `stopped`. |
-| D10 | La apariencia la definen `.kiro/steering/ui.md` y `design/prototype.html`; prevalecen sobre la paleta y las pestañas de design.md. |
+| D10 | `.kiro/steering/ui.md` y `design/prototype.html` prevalecen sobre **todo** lo visual de design.md y requirements.md: colores, textos, mayúsculas, animación, medidas y pestañas. |
 
 ## Tasks
 
 ## F0 — Base
 
 - [ ] 0.1 Limpiar la plantilla de Vite, instalar Tailwind v4 y Vitest (`npm test`), definir el tema (D2) — _R11_
-- [ ] 0.2 `src/types/api-types.ts` según design.md — _R2–R9_
+- [ ] 0.2 `src/types/api-types.ts` según design.md, más `tecnicas` en el status (D1) — _R2–R9_
 - [ ] 0.3 `src/api/client.ts` según design.md con D3, D4, D5; `.env.example` con `VITE_API_BASE_URL` y `VITE_MOCK` — _R1, R10_
 - [ ] 0.4 `src/api/mock.ts`: un run que recorre todos los estados, con timeline, recomendaciones, evidencia y puntaje — _design: API Contract_
 - [ ] 0.5 `DashboardContext` + `usePolling` con cleanup (D6) — _R2, R3_
@@ -52,7 +52,7 @@ El contrato de la API ya está fijado en `design.md`, así que el dashboard **no
 ## F2 — Panel central
 
 - [ ] 2.1 `LiveConsole`: entradas derivadas de cambios de estado, colores, autoscroll (test de la derivación) — _R3_
-- [ ] 2.2 `AttackMatrix`: cinco técnicas, estado derivado de la timeline (test de la derivación) — _R4_
+- [ ] 2.2 `AttackMatrix`: cinco técnicas, resultado inicial → reataque desde `tecnicas` (test del mapeo) — _R4_
 
 ## F3 — Panel derecho
 
@@ -63,7 +63,7 @@ El contrato de la API ya está fijado en `design.md`, así que el dashboard **no
 ## F4 — Integración y pulido
 
 - [ ] 4.1 Probar contra la API real en `replay`, incluida API caída y token incorrecto — _R10_
-- [ ] 4.2 Pulido terminal y comprobación a 1280×720 y 1920 px — _R11_
+- [ ] 4.2 Pulido según `ui.md` y comprobación a 1280×720 y 1920 px — _R11_
 
 ## F5 — Despliegue
 

@@ -19,6 +19,7 @@ Referencia visual: `design/prototype.html` (ábrelo en el navegador; el selector
 
 ```css
 @theme {
+  --color-*: initial;        /* quita la paleta por defecto de Tailwind */
   --color-sidebar: #0f0f10;  --color-page: #141415;
   --color-card: #19191b;     --color-raised: #232325;
   --color-line: rgb(237 237 237 / 0.08);
@@ -38,6 +39,7 @@ Referencia visual: `design/prototype.html` (ábrelo en el navegador; el selector
 - Tamaños: 12, 13, 14 y 28–32 para cifras. Pesos 400, 500 y 600. Cifras con `tabular-nums`. Mono solo para IDs, hashes, horas y eventos.
 - Frases en minúscula normal: nada de `KILL SWITCH` ni encabezados en mayúsculas.
 - Textos de la interfaz en español, sin exclamaciones ni emojis.
+- Cada técnica muestra inicial → reataque (`Éxito`, `Bloqueada`, `Detectada`). La costura marca solo las que cambiaron.
 - El color nunca es la única señal: cada estado lleva también su texto.
 - Sin degradados, brillos, sombras de color ni neón. Profundidad por superficie y línea fina.
 - Animación: solo el punto de un run activo y transiciones de color de 150 ms. Respeta `prefers-reduced-motion`.

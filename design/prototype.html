@@ -48,10 +48,10 @@ main{min-height:0;display:flex;flex-direction:column;gap:16px;padding:16px 24px}
 .tech{padding:12px;border-radius:12px;border:1px solid var(--line);background:var(--card);min-width:0}
 .tech p{font-size:13px;line-height:16px;height:32px;margin:4px 0 8px}
 .tech em{font-style:normal;font-size:12px;color:var(--muted)}
-.tech[data-s=executed]{border-color:rgb(229 72 77/.5)}
-.tech[data-s=executed] em{color:var(--attack)}
-.tech[data-s=detected]{border-color:rgb(76 195 138/.5)}
-.tech[data-s=detected] em{color:var(--ok)}
+.tech[data-s=success]{border-color:rgb(229 72 77/.5)}
+.tech[data-s=success] em{color:var(--attack)}
+.tech[data-s=blocked] em,.tech[data-s=detected] em{color:var(--ok)}
+.tech .seam{display:block;width:100%;height:12px;margin-top:4px;stroke:var(--gold)}
 .console{flex:1;min-height:0;display:flex;flex-direction:column;border:1px solid var(--line);border-radius:12px;background:var(--sidebar)}
 .console h2{display:flex;justify-content:space-between;margin:0;padding:12px 16px;border-bottom:1px solid var(--line)}
 .log{flex:1;overflow:auto;padding:12px 16px;list-style:none;font:12px/24px var(--mono)}
@@ -143,6 +143,8 @@ dialog::backdrop{background:rgb(0 0 0/.6)}
 <script>
 const $ = id => document.getElementById(id);
 const tech = [["T1078.004","Clave IAM filtrada"],["T1087.004","Descubrir cuentas"],["T1526","Descubrir servicios"],["T1530","Leer datos en S3"],["T1098.001","Escalar privilegios"]];
+const initial = ["success","success","success","success","blocked"];
+const reattack = ["success","success","success","blocked","detected"];
 const events = [["10:31:02","GetCallerIdentity","T1078.004"],["10:31:04","ListUsers","T1087.004"],["10:31:06","ListBuckets","T1526"],["10:31:09","GetObject","T1530"],["10:31:12","AttachUserPolicy","T1098.001"]];
 const log = [
   ["10:30:58","attack","Atacante","Run iniciado en modo replay"],
@@ -150,7 +152,7 @@ const log = [
   ["10:31:12","attack","Atacante","AttachUserPolicy: AccessDenied"],
   ["10:31:20","defend","Defensor","Investigando 5 eventos de CloudTrail"],
   ["10:32:05","defend","Defensor","2 recomendaciones esperan tu decisión"],
-  ["10:34:40","system","Sistema","Run completado. Puntaje 31 → 78"]];
+  ["10:34:40","system","Sistema","Run completado. Puntaje 23 → 44"]];
 const recs = () => [
   {risk:"Riesgo crítico",cls:"risk-critico",text:"Negar la lectura del bucket señuelo al usuario filtrado",why:"Evento GetObject a las 10:31:09",code:'{"Effect": "Deny",\n "Action": "s3:GetObject",\n "Resource": "arn:aws:s3:::decoy/*"}'},
   {risk:"Riesgo medio",cls:"sec",text:"Alarma ante AttachUserPolicy denegado",why:"Evento AttachUserPolicy a las 10:31:12",code:'{"eventName": "AttachUserPolicy",\n "errorCode": "AccessDenied"}'}];
@@ -167,12 +169,14 @@ function render(next) {
   $("dot").className = "dot " + (early ? "live" : state === "awaiting_approval" ? "wait" : "");
   $("kill").disabled = done || state === "interrupted";
   $("score").classList.toggle("done", done);
-  $("before").textContent = done ? 31 : "–";
-  $("after").textContent = done ? 78 : "–";
-  $("delta").textContent = done ? "+47" : "Pendiente";
+  $("before").textContent = done ? 23 : "–";
+  $("after").textContent = done ? 44 : "–";
+  $("delta").textContent = done ? "+21" : "Pendiente";
+  const label = {none:"Sin ejecutar",success:"Éxito",blocked:"Bloqueada",detected:"Detectada"};
   $("chain").innerHTML = tech.map(([id,name],i) => {
-    const s = i >= shown ? "none" : done ? "detected" : "executed";
-    return `<div class="tech" data-s="${s}"><span class="mono">${id}</span><p>${name}</p><em>${{none:"Sin ejecutar",executed:"Ejecutada",detected:"Detectada"}[s]}</em></div>`;
+    const first = i >= shown ? "none" : initial[i], last = done ? reattack[i] : first;
+    const changed = first !== last;
+    return `<div class="tech" data-s="${last}"><span class="mono">${id}</span><p>${name}</p><em>${changed ? label[first] + " → " : ""}${label[last]}</em>${changed ? seam : ""}</div>`;
   }).join("");
   $("log").innerHTML = log.slice(0, early ? 2 : done ? 6 : 5).map(([t,c,who,msg]) => `<li><time>${t}</time><span class="${c}">${who}</span><span>${msg}</span></li>`).join("")
     + (state === "offline" ? '<li><time>10:32:11</time><span class="system">Sistema</span><span class="attack">La API no responde. Reintentando cada 2 s</span></li>' : "");
