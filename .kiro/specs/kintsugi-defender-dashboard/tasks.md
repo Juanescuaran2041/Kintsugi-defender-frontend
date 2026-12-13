@@ -58,10 +58,10 @@ El contrato de la API ya está fijado en `design.md`, así que el dashboard **no
 
 ## F3 — Panel derecho
 
-- [ ] 3.1 `Timeline`: merge por `hallazgo_id`, orden ascendente (test del merge) — _R5_
-- [ ] 3.2 `RecommendationCard`: aprobar/rechazar, reversión si falla, mostrar `cambio_concreto` para decidir — _R6_
-- [ ] 3.4 `Verdict`: veredicto del defensor con severidad y sus eventos de evidencia (D11) — _R3_
-- [ ] 3.3 `EvidenceVerifier`: válido, alterado y error (D7) — _R8_
+- [x] 3.1 `Timeline`: merge por `hallazgo_id`, orden ascendente (test del merge) — _R5_
+- [x] 3.2 `RecommendationCard`: aprobar/rechazar, reversión si falla, mostrar `cambio_concreto` para decidir — _R6_
+- [x] 3.4 `Verdict`: veredicto del defensor con severidad y sus eventos de evidencia (D11) — _R3_
+- [x] 3.3 `EvidenceVerifier`: válido, alterado y error (D7) — _R8_
 
 ## F4 — Integración y pulido
 
