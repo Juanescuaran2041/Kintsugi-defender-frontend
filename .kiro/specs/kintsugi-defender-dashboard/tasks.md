@@ -21,7 +21,7 @@ El contrato de la API ya está fijado en `design.md`, así que el dashboard **no
 
 | # | Decisión |
 |---|---|
-| D1 | **Solo existen los endpoints de design.md.** No hay lista de runs, logs, técnicas ni eventos: los runs se guardan en `localStorage`, la consola se deriva del estado y la matriz de `tecnicas` en la respuesta de status (`[{id, inicial, reataque}]`, backend D15), no de la timeline. |
+| D1 | **Solo existen los endpoints de design.md.** No hay lista de runs, logs, técnicas ni eventos: los runs se guardan en `localStorage`, la consola se deriva del estado y la matriz de `tecnicas` en la respuesta de status (`[{id, inicial, reataque, explicacion}]`, backend D15), no de la timeline. |
 | D2 | **Tailwind v4**: plugin `@tailwindcss/vite`, `@import "tailwindcss"` y colores en `@theme`. Sin `tailwind.config.ts`, PostCSS ni directivas `@tailwind`. |
 | D3 | El interceptor conserva `status` y el cuerpo del error. El de design.md los descarta y rompería `EVIDENCE_TAMPERED` (hashes) y `SCORE_NOT_READY`. |
 | D4 | Sin `VITE_API_BASE_URL` (y sin mock), el cliente rechaza las peticiones sin enviarlas (R1.2). |
@@ -36,12 +36,12 @@ El contrato de la API ya está fijado en `design.md`, así que el dashboard **no
 
 ## F0 — Base
 
-- [ ] 0.1 Limpiar la plantilla de Vite, instalar Tailwind v4 y Vitest (`npm test`), definir el tema (D2) — _R11_
-- [ ] 0.2 `src/types/api-types.ts` según design.md, más `tecnicas` en el status (D1) — _R2–R9_
-- [ ] 0.3 `src/api/client.ts` según design.md con D3, D4, D5; `.env.example` con `VITE_API_BASE_URL` y `VITE_MOCK` — _R1, R10_
-- [ ] 0.4 `src/api/mock.ts`: un run que recorre todos los estados, con timeline, recomendaciones, evidencia y puntaje — _design: API Contract_
-- [ ] 0.5 `DashboardContext` + `usePolling` con cleanup (D6) — _R2, R3_
-- [ ] 0.6 Layout de tres paneles + barra superior (grid 240px / 1fr / 320px) — _R11_
+- [x] 0.1 Limpiar la plantilla de Vite, instalar Tailwind v4 y Vitest (`npm test`), definir el tema (D2) — _R11_
+- [x] 0.2 `src/types/api-types.ts` según design.md, más `tecnicas` en el status (D1) — _R2–R9_
+- [x] 0.3 `src/api/client.ts` según design.md con D3, D4, D5; `.env.example` con `VITE_API_BASE_URL` y `VITE_MOCK` — _R1, R10_
+- [x] 0.4 `src/api/mock.ts`: un run que recorre todos los estados, con timeline, recomendaciones, evidencia y puntaje — _design: API Contract_
+- [x] 0.5 `DashboardContext` + `usePolling` con cleanup (D6) — _R2, R3_
+- [x] 0.6 Layout de tres paneles + barra superior (grid 240px / 1fr / 320px) — _R11_
 
 ## F1 — Panel izquierdo y barra superior
 
