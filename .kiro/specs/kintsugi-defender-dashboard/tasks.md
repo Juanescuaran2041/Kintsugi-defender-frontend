@@ -12,6 +12,7 @@ El contrato de la API ya está fijado en `design.md`, así que el dashboard **no
 | F3 | Panel derecho | F0 | F1, F2 |
 | F4 | Integración y pulido | F1–F3 | Backend G4 |
 | F5 | Build, despliegue y README | F4, API desplegada (backend G5) | — |
+| F7 | Chat y CLI web | F0, contrato G8 | Backend G8 |
 
 **Reparto sugerido:** una persona hace F0 y luego F1–F3 en cualquier orden; con dos, una toma F1 + F2 y otra F3.
 
@@ -74,6 +75,14 @@ El contrato de la API ya está fijado en `design.md`, así que el dashboard **no
 - [x] 5.2 S3 **privado** + CloudFront con OAC, 403/404 → `index.html` (pedir confirmación antes de crear) — _R1, R11_
 - [x] 5.3 README: variables, comandos, despliegue y ciclo Purple Team — _R1_
 
+## F7 — Chat y CLI web
+
+- [ ] 7.1 Definir tipos, `askRun` y respuesta simulada por run. Probar el contrato, 404 y error del proveedor con Vitest. _R12.2, R12.4_
+- [ ] 7.2 Implementar `useChat` y el formulario. Cubrir tres pares de historial, bloqueo de duplicados, cambio de run con respuesta tardía y reintento. _R12.1–R12.3_
+- [ ] 7.3 Crear el parser de los seis comandos y probar cada entrada, argumentos incorrectos y comandos desconocidos sin red. _R13.1–R13.3_
+- [ ] 7.4 Integrar las vistas con la consola actual, compartir `ask` y chat, verificar teclado, polling único y puntaje pendiente a 1280 × 720. _R12, R13_
+- [ ] 7.5 Ejecutar lint, build y tests. Ensayar en mock y, tras G8, contrastar las lecturas con la API autenticada en un run existente. Documentar los comandos en el README. _R12, R13_
+
 ## Opcionales
 
 - [ ]* 6.1 Tests de componentes para las propiedades de design.md — _design: Correctness Properties_
@@ -91,7 +100,11 @@ El contrato de la API ya está fijado en `design.md`, así que el dashboard **no
     { "wave": 6, "tasks": ["4.1", "4.2"] },
     { "wave": 7, "tasks": ["5.1"] },
     { "wave": 8, "tasks": ["5.2", "5.3"] },
-    { "wave": 9, "tasks": ["6.1"] }
+    { "wave": 9, "tasks": ["6.1"] },
+    { "wave": 10, "tasks": ["7.1", "7.3"] },
+    { "wave": 11, "tasks": ["7.2"] },
+    { "wave": 12, "tasks": ["7.4"] },
+    { "wave": 13, "tasks": ["7.5"] }
   ]
 }
 ```

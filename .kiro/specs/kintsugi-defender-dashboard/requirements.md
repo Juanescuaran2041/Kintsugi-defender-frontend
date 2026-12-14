@@ -187,3 +187,21 @@ El **Kintsugi Defender Dashboard** es una SPA construida con Vite + React + Type
 2. THE Dashboard SHALL mantener todos los textos, botones y controles legibles y pulsables en resoluciones iguales o mayores a 1280 × 720 píxeles.
 3. THE Dashboard SHALL mantener los tres paneles y la Barra Superior simultáneamente visibles en pantalla sin necesidad de desplazamiento horizontal en resoluciones iguales o mayores a 1280 × 720 píxeles.
 4. THE Dashboard no requiere optimización para dispositivos móviles con ancho inferior a 768 píxeles.
+
+### Requisito 12 — Chat contextual
+
+**Historia de usuario**. Como analista quiero pedir una explicación del run seleccionado y hacer preguntas de seguimiento en español.
+
+#### Criterios de aceptación
+
+1. El dashboard ofrecerá un chat accesible por teclado y deshabilitará el envío sin run, con pregunta vacía o demasiado larga, o mientras espera respuesta.
+2. Mostrará pregunta, estado de carga, respuesta en texto plano y errores recuperables. Avisará de que el chat puede usar un proveedor externo y pedirá evitar secretos.
+3. El historial vivirá en memoria. Al cambiar de run se borrará y se descartarán respuestas tardías. El cambio de vista conservará la conversación del mismo run.
+4. Con `VITE_MOCK=1` las respuestas estarán marcadas como simuladas y funcionarán sin red ni credenciales reales.
+
+### Requisito 13 — CLI web de solo lectura
+
+1. El operador podrá usar exactamente `help`, `status`, `timeline`, `recommendations`, `score` y `ask <pregunta>`. Solo `help` funcionará sin selección.
+2. Los comandos de consulta mostrarán resultados del run seleccionado sin usar IA. Un puntaje pendiente se indicará como tal. Solo `ask` compartirá el historial y servicio del chat.
+3. Un comando desconocido, argumentos sobrantes o `ask` vacío mostrarán ayuda sin solicitudes de red. La CLI nunca ejecutará scripts, acciones de escritura ni respuestas del modelo.
+4. La consola en vivo y su polling seguirán disponibles. La nueva interfaz respetará el layout de R11 y el manejo de errores de R10.

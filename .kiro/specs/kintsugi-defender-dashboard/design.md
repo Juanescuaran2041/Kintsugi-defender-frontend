@@ -880,3 +880,42 @@ Timeout is set globally at 10 s in the Axios instance. Any request that exceeds 
 *For any* component that receives a network error or HTTP 5xx response, that component renders an error message, while sibling panel components (left, center, right panels) remain mounted and visible.
 
 **Validates: Requirements 10.1**
+
+## Chat contextual y CLI web · R12–R13
+
+### Contrato
+
+`POST /runs/{runId}/chat` con el token de operador de la API. El cuerpo solo admite `message` y, opcionalmente, `history`.
+
+```json
+{"message":"¿Qué cambió en el puntaje?","history":[{"role":"user","content":"¿Terminó?"},{"role":"assistant","content":"Sí."}]}
+```
+
+Respuesta 200 de ejemplo para una ejecución sin puntaje publicado.
+
+```json
+{"answer":"Todavía no hay un puntaje disponible para esta ejecución."}
+```
+
+Cada pregunta contiene de 1 a 1000 caracteres tras recortar espacios. El historial admite hasta tres pares completos en orden `user`, `assistant`, con hasta 1000 y 2000 caracteres respectivamente. Se rechazan roles adicionales, contenido vacío y campos desconocidos. Errores con el formato de la API existente, 400 por entrada inválida, 401 por token inválido, 404 por ejecución inexistente y 503 por modelo no disponible o respuesta inválida.
+
+### Integración
+
+En el panel central, mantener `LiveConsole` montada y añadir vistas Chat y CLI sin alterar la matriz ni iniciar otro polling. Usar botones accesibles con estado seleccionado, etiquetas para las entradas, Enter para enviar y una región de estado para anunciar resultados.
+
+`App.tsx` usa `selectedRunId` como clave del contenedor de Chat y CLI. Una única instancia de `useChat` conserva turnos completos en memoria, cancela o descarta respuestas al desmontar y bloquea envíos simultáneos. Enviar la pregunta actual una sola vez, separada de los últimos tres pares exitosos. Conservar el borrador tras un error. Renderizar texto escapado por React.
+
+`api/client.ts` añade `askRun` al cliente Axios autenticado, con tiempo de espera específico para chat ajustado al backend. En `api/mock.ts` responder localmente con el mismo contrato y datos de la ejecución simulada. Los tipos viven en `types/api-types.ts`.
+
+### Despacho local de comandos
+
+| Entrada | Resolución |
+|---|---|
+| `help` | Mostrar este catálogo local |
+| `status` | Leer el estado del contexto compartido |
+| `timeline` | `getTimeline(runId)` |
+| `recommendations` | `getRecommendations(runId)` |
+| `score` | `getScore(runId)`, traducir `SCORE_NOT_READY` |
+| `ask <pregunta>` | Enviar el texto restante mediante `useChat` |
+
+Interpretar una línea cada vez. Validar el nombre exacto y la aridad antes de consultar datos. El texto tras `ask` es una pregunta opaca. El chat normal acepta lenguaje natural directamente. Mantener el resultado de los GET fuera del historial del modelo. La selección se hace en la lista existente. Quedan fuera del MVP una CLI instalable y la ejecución de archivos.
