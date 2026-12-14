@@ -1,76 +1,52 @@
 import { useDashboard } from '../context/dashboard'
+import type { TechniqueOutcome, TechniqueResult } from '../types/api-types'
+import { OUTCOME_LABELS, TECHNIQUE_NAMES } from './format'
+import { Seam } from './Seam'
 
-const OUTCOME_COLORS: Record<string, string> = {
+const TONE: Record<TechniqueOutcome, string> = {
   success: 'text-attack',
   blocked: 'text-ok',
   detected: 'text-ok',
   error: 'text-muted',
-  null: 'text-muted',
 }
 
-const OUTCOME_LABELS: Record<string, string> = {
-  success: 'Éxito',
-  blocked: 'Bloqueada',
-  detected: 'Detectada',
-  error: 'Error',
-  null: 'Sin ejecutar',
-}
+const PENDING: TechniqueResult[] = Object.keys(TECHNIQUE_NAMES).map((id) => ({
+  id,
+  inicial: null,
+  reataque: null,
+  explicacion: null,
+}))
+
+const label = (outcome: TechniqueOutcome | null) => (outcome ? OUTCOME_LABELS[outcome] : 'Sin ejecutar')
 
 export function AttackMatrix() {
   const { state } = useDashboard()
-  const { selectedRunId, runStatusCache } = state
-  const status = runStatusCache[selectedRunId ?? '']
-
-  if (!selectedRunId || !status?.tecnicas) {
-    return (
-      <div className="px-4 py-2 border-b border-line bg-sidebar">
-        <div className="flex items-center gap-2 text-[11px]">
-          <span className="w-2 h-2 rounded-full bg-muted" />
-          <span className="text-ink-2">Selecciona un run</span>
-        </div>
-      </div>
-    )
-  }
+  const tecnicas = state.runStatusCache[state.selectedRunId ?? '']?.tecnicas ?? PENDING
 
   return (
-    <section className="flex flex-col h-full border border-line rounded-lg bg-sidebar">
-      <div className="flex items-center justify-between border-b border-line bg-sidebar px-4 py-2">
-        <h2 className="text-[12px] font-semibold">Cadena de ataque</h2>
-      </div>
-      <div className="grid grid-cols-5 gap-2 p-4">
-        {status.tecnicas.map((tecnica) => (
-          <div
-            key={tecnica.id}
-            className="border border-line rounded-lg bg-card p-3 min-w-0"
-          >
-            <div className="text-[10px] font-mono text-ink mb-1">{tecnica.id}</div>
-            <div className="text-[11px] font-semibold text-ink-2 leading-tight mb-2" style={{ lineHeight: '16px', height: '32px' }}>
-              {tecnica.id === 'T1078.004' ? 'Clave IAM filtrada' : tecnica.id === 'T1087.004' ? 'Listar usuarios' : tecnica.id === 'T1526' ? 'Descubrir buckets' : tecnica.id === 'T1530' ? 'Leer datos S3' : 'Escalar privilegios'}
-            </div>
-            <div className="flex flex-col gap-1">
-              <div className="flex items-center justify-between text-[10px]">
-                <span className="text-ink-2">Inicial</span>
-                <span className={`font-mono ${OUTCOME_COLORS[tecnica.inicial ?? 'null']}`}>
-                  {OUTCOME_LABELS[tecnica.inicial ?? 'null']}
-                </span>
-              </div>
-              {tecnica.reataque !== null ? (
-                <div className="flex items-center justify-between text-[10px]">
-                  <span className="text-ink-2">Reataque</span>
-                  <span className={`font-mono ${OUTCOME_COLORS[tecnica.reataque]}`}>
-                    {OUTCOME_LABELS[tecnica.reataque]}
-                  </span>
-                </div>
-              ) : null}
-            </div>
-            {tecnica.explicacion && (
-              <div className="mt-2 text-[10px] text-muted" style={{ lineHeight: '14px' }}>
-                {tecnica.explicacion}
-              </div>
-            )}
-          </div>
-        ))}
-      </div>
+    <section aria-label="Cadena de técnicas MITRE ATT&CK">
+      <h2 className="mb-2 text-[13px] font-semibold">Cadena de ataque</h2>
+      <ol className="grid grid-cols-5 gap-2">
+        {tecnicas.map((t) => {
+          const last = t.reataque ?? t.inicial
+          const changed = t.reataque !== null && t.reataque !== t.inicial
+          return (
+            <li
+              key={t.id}
+              title={t.explicacion ?? undefined}
+              className={`min-w-0 rounded-xl border bg-card p-3 ${last === 'success' ? 'border-attack/50' : 'border-line'}`}
+            >
+              <span className="font-mono text-xs">{t.id}</span>
+              <p className="mt-1 mb-2 h-8 text-[13px] leading-4">{TECHNIQUE_NAMES[t.id] ?? t.id}</p>
+              <p className="text-xs text-muted">
+                {changed && `${label(t.inicial)} → `}
+                <span className={last ? TONE[last] : undefined}>{label(last)}</span>
+              </p>
+              <Seam className={`mt-1 h-3 w-full ${changed ? '' : 'invisible'}`} />
+            </li>
+          )
+        })}
+      </ol>
     </section>
   )
 }

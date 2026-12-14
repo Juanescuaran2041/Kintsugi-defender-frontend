@@ -89,17 +89,16 @@ const decisiones = (run: MockRun, now: number): DecisionAtacante[] => {
   const lista: DecisionAtacante[] = TECHNIQUES.slice(0, n).map(([id, , explicacion], i) => {
     const paso = i + 1
     const inicial: TechniqueOutcome | null = id === 'T1098.001' ? 'blocked' : 'success'
-    const resultado = inicial === 'success' ? 'ok' : inicial === 'blocked' ? 'access_denied' : 'error'
     return {
       paso,
       fase: 'initial',
-      observacion: `Evalua si ${id} es ejecutable en el laboratorio`,
+      observacion: `Evalúa si ${id} es ejecutable en el laboratorio`,
       razonamiento: explicacion ?? id,
       tecnica_propuesta: id,
       aceptada: true,
       motivo_rechazo: null,
       origen: 'llm' as const,
-      resultado,
+      resultado: inicial,
       timestamp: new Date(run.createdAt + (i + 1) * STEP).toISOString(),
     }
   })
@@ -108,8 +107,8 @@ const decisiones = (run: MockRun, now: number): DecisionAtacante[] => {
     lista.push({
       paso: n + 1,
       fase: 'reattack',
-      observacion: 'Intento de repetir la tecnica de clave filtrada tras aplicar remediaciones',
-      razonamiento: 'El atacante probeo nuevamente T1078.004 despues de aplicar las acciones de defensa',
+      observacion: 'Intento de repetir la técnica de clave filtrada tras aplicar remediaciones',
+      razonamiento: 'El atacante volvió a probar T1078.004 después de aplicar las acciones de defensa',
       tecnica_propuesta: 'T1078.004',
       aceptada: false,
       motivo_rechazo: 'ya_ejecutada_en_fase',
@@ -127,9 +126,9 @@ const veredicto = (run: MockRun, now: number): Veredicto | null => {
   const resultado: Veredicto['resultado'] = bloqueada ? 'intento_bloqueado' : 'compromiso_confirmado'
   return {
     resultado,
-    severidad: bloqueada ? 'media' : 'alta',
+    severidad: bloqueada ? 'medio' : 'alto',
     resumen: bloqueada
-      ? 'El ataque fue contenido: la tecnica de escalada de privilegios quedo bloqueada.'
+      ? 'El ataque fue contenido: la técnica de escalada de privilegios quedó bloqueada.'
       : 'Se confirmaron indicadores de compromiso en el laboratorio.',
     tecnicas: TECHNIQUES.map(([id]) => id),
     evidencia_event_ids: ['evt-4', 'evt-5'],
@@ -246,7 +245,7 @@ export function createMockAdapter(now: () => number = Date.now): AxiosAdapter {
         score_before: before,
         score_after: after,
         delta: after - before,
-        breakdown: { coverage_blocked_detected: 0.4, blast_radius_reduction: 0.25, detection_time_normalized: 0.9 },
+        breakdown: { cobertura: 40, reduccion: 25, deteccion: 90 },
       })
     }
     return fail(404, 'NOT_FOUND', 'Ruta desconocida')

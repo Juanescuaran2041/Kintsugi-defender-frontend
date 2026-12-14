@@ -1,157 +1,86 @@
-import { useEffect, useMemo, useRef } from 'react'
+import { useEffect, useRef } from 'react'
 import { useDashboard } from '../context/dashboard'
-import type { RunStatus } from '../types/api-types'
+import type { DecisionAtacante, TechniqueOutcome } from '../types/api-types'
+import { hora, OUTCOME_LABELS, STATUS_LABELS } from './format'
 
-interface LogEntry {
-  time: string
-  type: 'attack' | 'defend' | 'system'
-  who: string
-  message: string
+const MOTIVOS: Record<string, string> = {
+  ya_ejecutada_en_fase: 'esa técnica ya se ejecutó en esta fase',
+  tecnica_no_en_catalogo: 'la técnica no está en el catálogo',
+  t1078004_debe_ir_primero: 'la clave filtrada se prueba primero',
+  respuesta_invalida: 'la respuesta del modelo no fue JSON válido',
+  not_in_allowlist: 'el recurso no está permitido',
 }
 
-const STATUS_LABELS: Record<RunStatus, string> = {
-  pending: 'Pendiente',
-  attacking: 'Atacando',
-  investigating: 'Investigando',
-  awaiting_approval: 'Esperando aprobación',
-  applying: 'Aplicando',
-  reattacking: 'Reatacando',
-  scoring: 'Puntuando',
-  completed: 'Completado',
-  interrupted: 'Interrumpido',
-  failed: 'Fallido',
+/** Qué vio → por qué → qué hizo → qué pasó. */
+function Decision({ d }: { d: DecisionAtacante }) {
+  const resultado = d.resultado ? (OUTCOME_LABELS[d.resultado as TechniqueOutcome] ?? d.resultado) : null
+  return (
+    <>
+      <span className="block">{d.observacion}</span>
+      <span className="block text-ink-2">{d.razonamiento}</span>
+      <span className="block">
+        {d.tecnica_propuesta}
+        {d.fase === 'reattack' && ' (reataque)'}
+        {d.origen === 'fallback' && ' (orden del catálogo)'}
+        {d.aceptada
+          ? resultado && ` → ${resultado}`
+          : ` → Rechazada: ${MOTIVOS[d.motivo_rechazo ?? ''] ?? d.motivo_rechazo}`}
+      </span>
+    </>
+  )
 }
 
 export function LiveConsole() {
-  const { state } = useDashboard()
-  const { selectedRunId, runStatusCache, statusError } = state
+  const { state, statusError } = useDashboard()
+  const status = state.runStatusCache[state.selectedRunId ?? '']
   const logRef = useRef<HTMLOListElement>(null)
+  const decisiones = status?.decisiones ?? []
 
-  const status = runStatusCache[selectedRunId ?? '']
-
-  const log: LogEntry[] = useMemo(() => {
-    if (!selectedRunId || !status) {
-      return []
-    }
-
-    const entries: LogEntry[] = []
-
-    // Entrada inicial: creación del run.
-    entries.push({
-      time: status.created_at.slice(11, 19),
-      type: 'system',
-      who: 'Sistema',
-      message: `Run iniciado en modo ${status.mode}`,
-    })
-
-    // Decisiones del atacante (bitácora).
-    if (status.decisiones && status.decisiones.length > 0) {
-      for (const d of status.decisiones) {
-        const aceptada = d.aceptada ? 'aceptada' : 'rechazada'
-        const origenTag = d.origen === 'fallback' ? ' (fallback)' : ''
-        const motivo = d.motivo_rechazo ? ` — ${d.motivo_rechazo}` : ''
-        const resultado = d.resultado ? ` → ${d.resultado}` : ''
-
-        entries.push({
-          time: d.timestamp.slice(11, 19),
-          type: 'attack',
-          who: 'Atacante',
-          message: `Paso ${d.paso} (${d.fase}): "${d.observacion}" — ${d.razonamiento} — técnica ${d.tecnica_propuesta} (${aceptada}${origenTag}${motivo}${resultado})`,
-        })
-      }
-    }
-
-    // Cambio de estado del defensor.
-    entries.push({
-      time: status.updated_at.slice(11, 19),
-      type: 'defend',
-      who: 'Defensor',
-      message: `Estado: ${STATUS_LABELS[status.status] ?? status.status}`,
-    })
-
-    // Veredicto si existe.
-    if (status.veredicto) {
-      entries.push({
-        time: status.updated_at.slice(11, 19),
-        type: 'defend',
-        who: 'Defensor',
-        message: `Veredicto: ${status.veredicto.resultado} (${status.veredicto.severidad}) — ${status.veredicto.resumen}`,
-      })
-    }
-
-    // Error de polling si lo hay.
-    if (statusError) {
-      entries.push({
-        time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
-        type: 'system',
-        who: 'Sistema',
-        message: statusError,
-      })
-    }
-
-    return entries
-  }, [selectedRunId, status, statusError])
-
-  // Autoscroll al final del log.
   useEffect(() => {
-    if (logRef.current) {
-      logRef.current.scrollTop = logRef.current.scrollHeight
-    }
-  }, [log])
+    const log = logRef.current
+    if (log) log.scrollTop = log.scrollHeight
+  }, [decisiones.length, status?.status, statusError])
 
-  if (!selectedRunId) {
-    return (
-      <div className="flex flex-col h-full p-4">
-        <div className="flex items-center gap-2 text-[11px]">
-          <span className="w-2 h-2 rounded-full bg-muted" />
-          <span className="text-ink-2">Selecciona un run</span>
-        </div>
-      </div>
-    )
-  }
-
-  if (!status) {
-    return (
-      <div className="flex flex-col h-full p-4">
-        <div className="flex items-center gap-2 text-[11px]">
-          <span className="w-2 h-2 rounded-full bg-muted animate-pulse" />
-          <span className="text-ink-2">Cargando…</span>
-        </div>
-      </div>
-    )
-  }
-
-  const isTerminal =
-    status.status === 'completed' ||
-    status.status === 'interrupted' ||
-    status.status === 'failed'
+  const line = 'grid grid-cols-[64px_72px_1fr] gap-2 py-1'
 
   return (
-    <section className="flex flex-col h-full border border-line rounded-lg bg-sidebar">
-      <div className="flex items-center justify-between border-b border-line bg-sidebar px-4 py-2">
-        <h2 className="text-[12px] font-semibold">Consola</h2>
-        <span className={`text-[10px] ${isTerminal ? 'text-ok' : 'text-ink-2'}`}>
-          {STATUS_LABELS[status.status] ?? status.status}
-        </span>
-      </div>
-      <ol
-        ref={logRef}
-        className="flex-1 overflow-y-auto p-4 list-none font-mono text-[11px] leading-relaxed"
-        aria-live="polite"
-      >
-        {log.length === 0 ? (
-          <li className="text-muted">Sin actividad</li>
-        ) : (
-          log.map((entry, i) => (
-            <li
-              key={i}
-              className={`flex gap-2 py-1 ${entry.type === 'attack' ? 'text-attack' : entry.type === 'defend' ? 'text-defend' : 'text-ink-2'}`}
-            >
-              <time className="text-muted">{entry.time}</time>
-              <span className="text-ink-2 uppercase tracking-wider">{entry.who}</span>
-              <span className="break-words">{entry.message}</span>
-            </li>
-          ))
+    <section className="flex min-h-0 flex-1 flex-col rounded-xl border border-line bg-sidebar">
+      <h2 className="flex justify-between border-b border-line px-4 py-3 text-[13px] font-semibold">
+        Consola
+        <span className="font-normal text-muted">{status ? STATUS_LABELS[status.status] : ''}</span>
+      </h2>
+      <ol ref={logRef} className="min-h-0 flex-1 overflow-auto px-4 py-3 font-mono text-xs leading-5" aria-live="polite">
+        {!state.selectedRunId && <li className="text-muted">Crea un run para ver al atacante en acción</li>}
+        {state.selectedRunId && !status && !statusError && <li className="text-muted">Cargando…</li>}
+        {status && (
+          <li className={line}>
+            <time className="text-muted">{hora(status.created_at)}</time>
+            <span className="text-ink-2">Sistema</span>
+            <span>Run iniciado en modo {status.mode}</span>
+          </li>
+        )}
+        {decisiones.map((d) => (
+          <li key={`${d.fase}-${d.paso}`} className={line}>
+            <time className="text-muted">{d.timestamp ? hora(d.timestamp) : ''}</time>
+            <span className="text-attack">Atacante</span>
+            <span>
+              <Decision d={d} />
+            </span>
+          </li>
+        ))}
+        {status && status.status !== 'pending' && status.status !== 'attacking' && (
+          <li className={line}>
+            <time className="text-muted">{hora(status.updated_at)}</time>
+            <span className="text-defend">Defensor</span>
+            <span>{STATUS_LABELS[status.status]}</span>
+          </li>
+        )}
+        {statusError && (
+          <li className={line} role="alert">
+            <span />
+            <span className="text-ink-2">Sistema</span>
+            <span className="text-attack">{statusError}</span>
+          </li>
         )}
       </ol>
     </section>
