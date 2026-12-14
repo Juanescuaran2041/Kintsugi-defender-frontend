@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { TOKEN_KEY } from './api/client'
 import { AttackMatrix } from './components/AttackMatrix'
 import { EvidenceVerifier } from './components/EvidenceVerifier'
+import { Help } from './components/Help'
 import { KillSwitchButton } from './components/KillSwitchButton'
 import { LiveConsole } from './components/LiveConsole'
 import { RecommendationList } from './components/RecommendationList'
@@ -39,7 +40,7 @@ function Score() {
 function OperatorToken() {
   const [token, setToken] = useState(() => sessionStorage.getItem(TOKEN_KEY) ?? '')
   return (
-    <label className="ml-auto flex items-center gap-2">
+    <label className="flex items-center gap-2">
       <span className="text-[13px] text-ink-2">Token de operador</span>
       <input
         type="password"
@@ -66,6 +67,7 @@ function App() {
       <header className="col-span-3 flex items-center gap-8 border-b border-line bg-sidebar px-6">
         <h1 className="w-46 text-base font-semibold">Kintsugi Defender</h1>
         <Score />
+        <Help />
         <OperatorToken />
       </header>
       <nav aria-label="Runs" className="flex min-h-0 flex-col gap-6 overflow-auto border-r border-line bg-sidebar p-4">
