@@ -65,14 +65,14 @@ El contrato de la API ya está fijado en `design.md`, así que el dashboard **no
 
 ## F4 — Integración y pulido
 
-- [ ] 4.1 Probar contra la API real en `replay`, incluida API caída y token incorrecto — _R10_
+- [x] 4.1 Probar contra la API real en `replay`, incluida API caída y token incorrecto — _R10_
 - [x] 4.2 Pulido según `ui.md` y comprobación a 1280×720 y 1920 px — _R11_
 
 ## F5 — Despliegue
 
-- [ ] 5.1 `npm run build`, verificar que no hay URLs ni tokens fijos en el código — _R1_
-- [ ] 5.2 S3 **privado** + CloudFront con OAC, 403/404 → `index.html` (pedir confirmación antes de crear) — _R1, R11_
-- [ ] 5.3 README: variables, comandos, despliegue y ciclo Purple Team — _R1_
+- [x] 5.1 `npm run build`, verificar que no hay URLs ni tokens fijos en el código — _R1_
+- [x] 5.2 S3 **privado** + CloudFront con OAC, 403/404 → `index.html` (pedir confirmación antes de crear) — _R1, R11_
+- [x] 5.3 README: variables, comandos, despliegue y ciclo Purple Team — _R1_
 
 ## Opcionales
 

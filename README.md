@@ -15,13 +15,15 @@ Hackathon AWS desde Cero · Código Facilito + AWS · diciembre 2026
 | | |
 |---|---|
 | 🎬 **Video (máx. 5 min):** | _pendiente_ |
-| 🌐 **Demo en línea:** | _pendiente_ |
+| 🌐 **Demo en línea:** | <https://d2bn37jax1bgvb.cloudfront.net> (pide el token de operador) |
 
 ![Prediseño del dashboard](docs/img/prototipo.png)
 
 _Prediseño con datos inventados. No es la aplicación terminada: falta añadir las decisiones del atacante y el veredicto._
 
-📷 **Captura de la aplicación real:** _pendiente_
+![Aplicación desplegada tras un run completo en replay](docs/img/app.png)
+
+_Aplicación real contra la API desplegada, modo replay._
 
 ## Qué muestra
 
@@ -43,7 +45,7 @@ flowchart LR
 |---|---|
 | Base: cliente, backend simulado, estado y layout | ✅ Lista |
 | Pantallas | ✅ Lista |
-| Despliegue en S3 + CloudFront | ⏳ Pendiente |
+| Despliegue en S3 + CloudFront | ✅ Lista |
 
 ## Desarrollo
 
@@ -63,6 +65,19 @@ npm run dev
 Antes de cada commit: `npm run lint && npm run build && npm test`
 
 El token de operador se escribe en la propia aplicación; nunca va en el código ni en el build.
+
+## Despliegue
+
+El sitio (S3 privado + CloudFront) lo crea el stack CDK del backend:
+
+```powershell
+$env:VITE_API_BASE_URL = "<salida ApiUrl del stack>"
+npm run build
+cd ..\Kintsugi-defender-backend
+npx aws-cdk@2 deploy -c web_dist=..\Kintsugi-defender-frontend\dist
+```
+
+El ciclo Purple Team: **Nuevo run** → mirar al atacante → aprobar o rechazar cada recomendación → ver el reataque y el puntaje → **Verificar integridad** de la evidencia.
 
 ## Equipo
 
