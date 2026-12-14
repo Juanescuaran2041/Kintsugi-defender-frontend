@@ -1,84 +1,72 @@
 import { useState } from 'react'
-import { useDashboard } from '../context/dashboard'
 import { createRun } from '../api/client'
-import type { CreateRunResponse } from '../types/api-types'
+import { useDashboard } from '../context/dashboard'
+import type { RunMode } from '../types/api-types'
 import { RunListItem } from './RunListItem'
 
 export function RunList() {
   const { state, dispatch } = useDashboard()
   const [creating, setCreating] = useState(false)
-  const [newMode, setNewMode] = useState<'live' | 'replay'>('replay')
+  const [mode, setMode] = useState<RunMode>('replay')
+  const [error, setError] = useState<string | null>(null)
 
-  const { runIds, selectedRunId, runStatusCache } = state
-
-  const handleCreateRun = async () => {
+  const create = async () => {
     setCreating(true)
+    setError(null)
     try {
-      const response: CreateRunResponse = await createRun({ mode: newMode })
-      dispatch({ type: 'ADD_RUN', runId: response.run_id })
-      dispatch({ type: 'SELECT_RUN', runId: response.run_id })
-    } catch (error) {
-      console.error('[kintsugi] No se pudo crear el run:', error)
+      const { run_id } = await createRun({ mode })
+      dispatch({ type: 'ADD_RUN', runId: run_id })
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'No se pudo crear el run')
     } finally {
       setCreating(false)
-      setNewMode('replay')
     }
   }
 
   return (
-    <div className="flex flex-col h-full">
-      <div className="flex items-center gap-2 px-3 py-3 border-b border-line bg-sidebar">
-        <h2 className="text-[12px] font-semibold text-ink">Runs</h2>
-      </div>
-
-      <div className="flex-1 overflow-auto px-2 py-2 space-y-1">
-        {runIds.length === 0 ? (
-          <div className="px-3 py-4 text-[12px] text-muted text-center">
-            Aún no hay runs
-          </div>
+    <>
+      <div>
+        <h2 className="mb-2 text-[13px] font-semibold">Runs</h2>
+        {state.runIds.length === 0 ? (
+          <p className="text-[13px] text-muted">Aún no hay runs</p>
         ) : (
-          runIds.map((runId) => {
-            const status = runStatusCache[runId]?.status ?? null
-            const mode = runStatusCache[runId]?.mode ?? null
-            const createdAt = runStatusCache[runId]?.created_at ?? null
-            return (
-              <RunListItem
-                key={runId}
-                runId={runId}
-                status={status}
-                mode={mode}
-                createdAt={createdAt}
-                isSelected={selectedRunId === runId}
-                onSelect={(id) => dispatch({ type: 'SELECT_RUN', runId: id })}
-              />
-            )
-          })
+          <ul className="space-y-1">
+            {state.runIds.map((runId) => (
+              <li key={runId}>
+                <RunListItem
+                  runId={runId}
+                  run={state.runStatusCache[runId]}
+                  isSelected={state.selectedRunId === runId}
+                  onSelect={() => dispatch({ type: 'SELECT_RUN', runId })}
+                />
+              </li>
+            ))}
+          </ul>
         )}
       </div>
 
-      <div className="border-t border-line bg-sidebar p-3">
-        <label className="flex items-center gap-2 text-[11px] text-ink-2">
-          <span>Modo:</span>
+      <div className="space-y-2">
+        <label className="flex items-center justify-between gap-2 text-[13px] text-ink-2">
+          Modo
           <select
-            value={newMode}
-            onChange={(e) => setNewMode(e.target.value as 'live' | 'replay')}
-            className="bg-raised border border-line text-[11px] text-ink rounded px-2 py-1 focus:outline-none focus:border-gold"
+            value={mode}
+            onChange={(e) => setMode(e.target.value as RunMode)}
+            className="h-8 rounded-lg border border-line bg-raised px-2 text-ink"
           >
-            <option value="replay">Replay</option>
-            <option value="live">Live</option>
+            <option value="replay">replay</option>
+            <option value="live">live</option>
           </select>
         </label>
         <button
-          onClick={handleCreateRun}
+          type="button"
+          onClick={create}
           disabled={creating}
-          className={`mt-2 w-full py-2 text-[11px] font-semibold rounded transition-colors
-            ${creating
-              ? 'bg-muted text-ink-2 cursor-not-allowed'
-              : 'bg-gold text-sidebar hover:bg-gold/90'}`}
+          className="h-8 w-full rounded-lg bg-gold font-medium text-sidebar transition-colors disabled:opacity-50"
         >
           {creating ? 'Creando…' : 'Nuevo run'}
         </button>
+        {error && <p role="alert" className="text-[13px] text-attack">{error}</p>}
       </div>
-    </div>
+    </>
   )
 }

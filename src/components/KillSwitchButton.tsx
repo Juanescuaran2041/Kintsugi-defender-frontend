@@ -1,107 +1,57 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { activateKillSwitch } from '../api/client'
-import type { KillSwitchResponse } from '../types/api-types'
+import { isTerminal, useDashboard } from '../context/dashboard'
+import { OPERATOR_ID } from './format'
 
-const OPERATOR_KEY = 'kintsugi_operator_id'
-
-export function KillSwitchButton({ disabled = false }: { disabled?: boolean } = {}) {
-  const [operatorId, setOperatorId] = useState<string>(() =>
-    sessionStorage.getItem(OPERATOR_KEY) ?? '',
-  )
-  const [confirming, setConfirming] = useState(false)
-  const [loading, setLoading] = useState(false)
+export function KillSwitchButton() {
+  const { state } = useDashboard()
+  const status = state.runStatusCache[state.selectedRunId ?? '']?.status
+  const dialog = useRef<HTMLDialogElement>(null)
+  const [sent, setSent] = useState(false)
   const [error, setError] = useState<string | null>(null)
-  const [activated, setActivated] = useState(false)
 
-  const handleSaveOperator = (id: string) => {
-    setOperatorId(id.trim())
-    sessionStorage.setItem(OPERATOR_KEY, id.trim())
+  const stop = async () => {
+    dialog.current?.close()
+    setSent(true)
     setError(null)
-  }
-
-  const handleConfirm = async () => {
-    if (!operatorId) {
-      setError('Ingresa tu ID de operador antes de activar el kill switch')
-      return
-    }
-    setConfirming(false)
-    setError(null)
-    setLoading(true)
     try {
-      const response: KillSwitchResponse = await activateKillSwitch({
-        operator_id: operatorId,
-      })
-      setActivated(true)
-      console.log('[kintsugi] Kill switch activado:', response)
+      await activateKillSwitch({ operator_id: OPERATOR_ID })
     } catch (err) {
-      setError(
-        err instanceof Error ? err.message : 'No se pudo activar el kill switch',
-      )
-    } finally {
-      setLoading(false)
+      setSent(false)
+      setError(err instanceof Error ? err.message : 'No se pudo detener la ejecución')
     }
   }
+
+  const danger = 'h-10 rounded-lg border border-attack px-3 font-semibold text-attack transition-colors hover:bg-attack/10'
 
   return (
-    <div className="flex flex-col gap-1 px-3 py-2 border-b border-line bg-sidebar">
-      <div className="flex items-center gap-2">
-        <input
-          value={operatorId}
-          onChange={(e) => handleSaveOperator(e.target.value)}
-          placeholder="ID operador"
-          disabled={disabled || activated}
-          className="flex-1 bg-raised border border-line text-[10px] text-ink rounded px-2 py-1 focus:outline-none focus:border-gold"
-        />
-        {activated ? (
-          <span className="text-[10px] text-ok">Token guardado</span>
-        ) : null}
-      </div>
-
-      {activated ? (
-        <div className="flex items-center gap-2">
-          <span className="w-2 h-2 rounded-full bg-attack" />
-          <span className="text-[11px] font-semibold text-attack">
-            Kill switch activado
-          </span>
-        </div>
-      ) : (
-        <>
-          <button
-            onClick={() => setConfirming(true)}
-            disabled={disabled || loading || !operatorId}
-            className={`w-full py-2 text-[11px] font-semibold rounded transition-colors
-              ${disabled || loading || !operatorId
-                ? 'bg-muted text-ink-2 cursor-not-allowed'
-                : 'bg-attack text-white hover:bg-attack/90 focus:outline-none focus:ring-2 focus:ring-attack'}`}
-          >
-            {loading ? 'Activando…' : 'Kill Switch'}
+    <div>
+      <button
+        type="button"
+        className={`${danger} w-full disabled:cursor-default disabled:opacity-50`}
+        disabled={!status || isTerminal(status) || sent}
+        onClick={() => dialog.current?.showModal()}
+      >
+        {sent ? 'Detención solicitada' : 'Detener ejecución'}
+      </button>
+      {error && <p role="alert" className="mt-2 text-[13px] text-attack">{error}</p>}
+      <dialog
+        ref={dialog}
+        className="m-auto w-90 rounded-xl border border-line bg-card p-6 text-ink backdrop:bg-sidebar/80"
+      >
+        <h2 className="mb-2 text-[13px] font-semibold">Detener la ejecución activa</h2>
+        <p className="mb-4 text-[13px] text-ink-2">
+          El atacante se detiene antes del siguiente paso y el run queda como interrumpido.
+        </p>
+        <div className="flex gap-2">
+          <button type="button" className="h-10 flex-1 rounded-lg border border-line bg-raised" onClick={() => dialog.current?.close()}>
+            Cancelar
           </button>
-          {confirming && (
-            <div className="mt-1 p-2 bg-card border border-line rounded text-sm space-y-2">
-              <p className="text-[11px] text-ink">
-                ¿Seguro que quieres activar el kill switch? Detendrá todos los runs activos.
-              </p>
-              <div className="flex items-end gap-2">
-                <button
-                  onClick={() => setConfirming(false)}
-                  className="px-2 py-1 text-[11px] text-ink-2 hover:bg-raised rounded transition-colors"
-                >
-                  Cancelar
-                </button>
-                <button
-                  onClick={handleConfirm}
-                  className="px-2 py-1 text-[11px] font-semibold text-attack hover:bg-attack/10 rounded transition-colors"
-                >
-                  Activar
-                </button>
-              </div>
-            </div>
-          )}
-          {error && (
-            <p className="text-[10px] text-attack mt-1">{error}</p>
-          )}
-        </>
-      )}
+          <button type="button" className={`${danger} flex-1`} onClick={stop}>
+            Detener
+          </button>
+        </div>
+      </dialog>
     </div>
   )
 }

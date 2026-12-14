@@ -1,129 +1,86 @@
-import { useCallback, useState } from 'react'
-import { useDashboard } from '../context/dashboard'
-import {
-  approveRecommendation,
-  rejectRecommendation,
-} from '../api/client'
-import type { RecommendationItem } from '../types/api-types'
+import { useState } from 'react'
+import { approveRecommendation, rejectRecommendation } from '../api/client'
+import type { RecommendationItem, RecommendationStatus, RiskLevel } from '../types/api-types'
+import { OPERATOR_ID } from './format'
+import { Seam } from './Seam'
 
-/**
- * Panel derecho: tarjeta de recomendaci�n.
- * Permite aprobar/rechazar, muestra `cambio_concreto` para decidir y
- * revierte si la petici�n falla (R6, D11).
- */
-export function RecommendationCard({ rec }: { rec: RecommendationItem }) {
-  const { state } = useDashboard()
-  const [deciding, setDeciding] = useState(false)
-  const [decisionError, setDecisionError] = useState<string | null>(null)
+const RIESGO: Record<RiskLevel, string> = {
+  critico: 'Riesgo crítico',
+  alto: 'Riesgo alto',
+  medio: 'Riesgo medio',
+  bajo: 'Riesgo bajo',
+}
 
-  const onDecidir = useCallback(
-    async (decision: 'approve' | 'reject') => {
-      const runId = state.selectedRunId
-      if (!runId) return
-      setDeciding(true)
-      setDecisionError(null)
-      try {
-        if (decision === 'approve') {
-          await approveRecommendation(runId, rec.rec_id, {
-            operator_id: sessionStorage.getItem('kintsugi_token') ?? '',
-          })
-        } else {
-          await rejectRecommendation(runId, rec.rec_id, {
-            operator_id: sessionStorage.getItem('kintsugi_token') ?? '',
-          })
-        }
-      } catch (err) {
-        setDecisionError(
-          err instanceof Error ? err.message : 'No se pudo registrar la decisi�n',
-        )
-      } finally {
-        setDeciding(false)
-      }
-    },
-    [rec.rec_id, state.selectedRunId],
-  )
+interface Props {
+  runId: string
+  rec: RecommendationItem
+  canDecide: boolean
+  onDecided: () => void
+}
 
-  const riesgoColor: Record<string, string> = {
-    critico: 'text-error',
-    alto: 'text-attack',
-    medio: 'text-muted',
-    bajo: 'text-ok',
-  }
+export function RecommendationCard({ runId, rec, canDecide, onDecided }: Props) {
+  const [sent, setSent] = useState<RecommendationStatus | null>(null)
+  const [error, setError] = useState<string | null>(null)
+  // La decisión se ve al instante y se revierte si la petición falla.
+  const estado = rec.estado === 'pendiente' ? (sent ?? rec.estado) : rec.estado
 
-  const estadoColor: Record<string, string> = {
-    pendiente: 'text-muted',
-    aprobada: 'text-ok',
-    rechazada: 'text-error',
-    aplicada: 'text-attack',
+  const decide = async (approve: boolean) => {
+    setSent(approve ? 'aprobada' : 'rechazada')
+    setError(null)
+    try {
+      const send = approve ? approveRecommendation : rejectRecommendation
+      await send(runId, rec.rec_id, { operator_id: OPERATOR_ID })
+      onDecided()
+    } catch (err) {
+      setSent(null)
+      setError(err instanceof Error ? err.message : 'No se pudo registrar la decisión')
+    }
   }
 
   return (
-    <section className="border border-line rounded-lg bg-card">
-      <div className="px-3 py-2 border-b border-line bg-sidebar">
-        <div className="flex justify-between items-baseline gap-1">
-          <h3 className="text-[12px] font-semibold">{rec.descripcion}</h3>
-          <span
-            className={`px-1.5 py-0.5 rounded text-[9px] font-medium ${riesgoColor[rec.nivel_riesgo] ?? 'text-ink-2'}`}
+    <article className="mb-2 rounded-xl border border-line bg-card p-3">
+      <p className={`mb-1 text-xs ${rec.nivel_riesgo === 'critico' ? 'text-attack' : 'text-ink-2'}`}>
+        {RIESGO[rec.nivel_riesgo] ?? rec.nivel_riesgo}
+      </p>
+      <p className="text-[13px]">{rec.descripcion}</p>
+      <p className="mt-1 mb-2 text-xs text-muted">
+        {rec.justificacion}
+        {rec.evidencia_event_ids.length > 0 && ` (${rec.evidencia_event_ids.join(', ')})`}
+      </p>
+      <details>
+        <summary className="cursor-pointer text-xs text-ink-2">Ver el cambio exacto</summary>
+        <pre className="mt-2 rounded-lg bg-sidebar p-2 font-mono text-xs leading-4 break-all whitespace-pre-wrap">
+          {rec.cambio_concreto}
+        </pre>
+      </details>
+      {estado === 'pendiente' ? (
+        <div className="mt-2 flex gap-2">
+          <button
+            type="button"
+            disabled={!canDecide}
+            onClick={() => decide(true)}
+            className="h-8 flex-1 rounded-lg bg-gold font-medium text-sidebar disabled:opacity-50"
           >
-            {rec.nivel_riesgo}
-          </span>
+            Aprobar
+          </button>
+          <button
+            type="button"
+            disabled={!canDecide}
+            onClick={() => decide(false)}
+            className="h-8 flex-1 rounded-lg border border-line bg-raised disabled:opacity-50"
+          >
+            Rechazar
+          </button>
         </div>
-        <p className="text-[10px] text-ink mt-1">{rec.justificacion}</p>
-      </div>
-
-      <div className="p-3">
-        {/* Cambio concreto (lo que se aplicar�) */}
-        <div className="mb-3">
-          <span className="text-[9px] text-ink block mb-0.5">Cambio concreto</span>
-          <pre className="text-[9px] font-mono text-ink-2 bg-muted p-1.5 rounded overflow-x-auto whitespace-pre-wrap">
-            {rec.cambio_concreto}
-          </pre>
-        </div>
-
-        {/* Evidencia vinculada */}
-        <div className="mb-3">
-          <span className="text-[9px] text-ink block mb-0.5">Eventos de evidencia</span>
-          <div className="flex flex-wrap gap-1">
-            {rec.evidencia_event_ids.map((id) => (
-              <span key={id} className="text-[9px] text-muted border border-line/50 px-1 py-0.5 rounded">
-                {id}
-              </span>
-            ))}
-          </div>
-        </div>
-
-        {/* Acciones */}
-        <div className="flex flex-col sm:flex-row gap-2">
-          {rec.estado === 'pendiente' ? (
-            <>
-              <button
-                onClick={() => onDecidir('approve')}
-                disabled={deciding}
-                className="flex-1 py-1.5 text-[11px] font-semibold bg-ok text-white rounded disabled:opacity-50"
-              >
-                Aprobar
-              </button>
-              <button
-                onClick={() => onDecidir('reject')}
-                disabled={deciding}
-                className="flex-1 py-1.5 text-[11px] font-semibold border border-line text-ink-2 rounded disabled:opacity-50"
-              >
-                Rechazar
-              </button>
-            </>
-          ) : (
-            <span
-              className={`px-2 py-1 rounded text-[10px] font-medium ${estadoColor[rec.estado] ?? 'text-ink-2'}`}
-            >
-              {rec.estado}
-            </span>
-          )}
-        </div>
-
-        {decisionError && (
-          <span className="text-[10px] text-error mt-2 block">{decisionError}</span>
-        )}
-      </div>
-    </section>
+      ) : estado === 'aplicada' ? (
+        <p className="mt-2 flex items-center gap-2 text-[13px] text-gold">
+          <Seam className="h-4 w-12" />
+          Aplicada
+        </p>
+      ) : (
+        <p className="mt-2 text-[13px] text-ink-2">{estado === 'aprobada' ? 'Aprobada' : 'Rechazada'}</p>
+      )}
+      {error && <p role="alert" className="mt-2 text-xs text-attack">{error}</p>}
+    </article>
   )
 }

@@ -1,108 +1,71 @@
-import { useCallback, useState } from 'react'
+import { useState } from 'react'
+import { ApiRequestError, verifyEvidence } from '../api/client'
 import { useDashboard } from '../context/dashboard'
-import { verifyEvidence } from '../api/client'
+import type { EvidenceTamperedBody } from '../types/api-types'
 
-/**
- * Panel derecho: verificador de integridad de evidencia.
- * Estados: v\u00e1lido, alterado y error (R8, D7).
- * El hash solo se muestra tras verificar (ning\u00fan endpoint lo devuelve antes).
- */
+type Result =
+  | { kind: 'ok'; sha: string }
+  | { kind: 'tampered'; stored: string; calculated: string }
+  | { kind: 'error'; message: string }
+
+const short = (sha: string) => `${sha.slice(0, 8)}…${sha.slice(-4)}`
+
+/** El hash solo se conoce después de verificar (D7). */
 export function EvidenceVerifier() {
   const { state } = useDashboard()
-  const { selectedRunId, runStatusCache } = state
-  const status = runStatusCache[selectedRunId ?? '']
-  const [verificando, setVerificando] = useState(false)
-  const [resultado, setResultado] = useState<'ok' | 'alterada' | 'error' | null>(
-    null,
-  )
-  const [sha, setSha] = useState<{ stored: string; calculated: string } | null>(
-    null,
-  )
-  const [error, setError] = useState<string | null>(null)
+  const { selectedRunId } = state
+  const sealed = state.runStatusCache[selectedRunId ?? '']?.status === 'completed'
+  const [checking, setChecking] = useState(false)
+  const [result, setResult] = useState<Result | null>(null)
 
-  const onVerify = useCallback(async () => {
-    if (!selectedRunId) return
-    setVerificando(true)
-    setResultado(null)
-    setSha(null)
-    setError(null)
+  const verify = async () => {
+    setChecking(true)
+    setResult(null)
     try {
-      const resp = await verifyEvidence(selectedRunId)
-      setResultado(resp.integrity)
-      setSha({ stored: resp.sha256_stored, calculated: resp.sha256_calculated })
+      const response = await verifyEvidence(selectedRunId!)
+      setResult({ kind: 'ok', sha: response.sha256_stored })
     } catch (err) {
-      setResultado('error')
-      setError(
-        err instanceof Error ? err.message : 'No se pudo verificar la evidencia',
+      const body = err instanceof ApiRequestError ? (err.data as EvidenceTamperedBody | undefined) : undefined
+      setResult(
+        body?.error === 'EVIDENCE_TAMPERED'
+          ? { kind: 'tampered', stored: body.sha256_stored, calculated: body.sha256_calculated }
+          : { kind: 'error', message: err instanceof Error ? err.message : 'No se pudo verificar' },
       )
     } finally {
-      setVerificando(false)
+      setChecking(false)
     }
-  }, [selectedRunId])
-
-  const yaSellado = Boolean(status?.score_after) // evidencia solo sella al finalizar el ciclo
-
-  if (!selectedRunId) {
-    return (
-      <div className="px-4 py-2 border-b border-line bg-sidebar">
-        <div className="flex items-center gap-2 text-[11px]">
-          <span className="w-2 h-2 rounded-full bg-muted" />
-          <span className="text-ink-2">Selecciona un run</span>
-        </div>
-      </div>
-    )
   }
 
   return (
-    <section className="flex flex-col h-full border border-line rounded-lg bg-sidebar">
-      <div className="flex items-center justify-between border-b border-line bg-sidebar px-4 py-2">
-        <h2 className="text-[12px] font-semibold">Evidencia</h2>
-      </div>
-      <div className="p-3">
-        {!yaSellado ? (
-          <div className="flex flex-col h-full items-center justify-center gap-2 text-[11px] text-muted">
-            <span>A\u00fan no hay paquete sellado</span>
-          </div>
-        ) : (
+    <section>
+      <h2 className="mb-2 text-[13px] font-semibold">Evidencia</h2>
+      <div className="mb-2 text-[13px]" aria-live="polite">
+        {!result && (
+          <p className="text-ink-2">{sealed ? 'Paquete sellado, sin verificar' : 'Aún no hay paquete sellado'}</p>
+        )}
+        {result?.kind === 'ok' && (
           <>
-            <button
-              onClick={onVerify}
-              disabled={verificando}
-              className="w-full py-2 text-[11px] font-semibold border border-line rounded text-ink-2 disabled:opacity-50"
-            >
-              {verificando ? 'Verificando…' : 'Verificar integridad'}
-            </button>
-
-            {resultado === 'error' && (
-              <div className="mt-2 p-2 rounded bg-error/10 border border-error/30">
-                <span className="text-[10px] text-error">{error}</span>
-              </div>
-            )}
-
-            {resultado === 'ok' && sha && (
-              <div className="mt-2 p-2 rounded bg-ok/10 border border-ok/30">
-                <span className="text-[10px] text-ok">Integridad v\u00e1lida</span>
-                <pre className="text-[9px] font-mono text-ink mt-1 whitespace-pre-wrap">
-                  SHA-256: {sha.stored}
-                </pre>
-                <span className="text-[9px] text-ink mt-1 block">
-                  Hash recalcado coincide con el sellado.
-                </span>
-              </div>
-            )}
-
-            {resultado === 'alterada' && sha && (
-              <div className="mt-2 p-2 rounded bg-error/10 border border-error/30">
-                <span className="text-[10px] text-error">Evidencia alterada</span>
-                <pre className="text-[9px] font-mono text-ink mt-1 whitespace-pre-wrap">
-                  Almacenado: {sha.stored}
-                  Recalcado: {sha.calculated}
-                </pre>
-              </div>
-            )}
+            <p className="text-ok">Evidencia válida</p>
+            <p className="font-mono text-xs" title={result.sha}>sha256 {short(result.sha)}</p>
           </>
         )}
+        {result?.kind === 'tampered' && (
+          <>
+            <p className="text-attack">Evidencia alterada</p>
+            <p className="font-mono text-xs">sellado {short(result.stored)}</p>
+            <p className="font-mono text-xs">actual {short(result.calculated)}</p>
+          </>
+        )}
+        {result?.kind === 'error' && <p className="text-attack">{result.message}</p>}
       </div>
+      <button
+        type="button"
+        onClick={verify}
+        disabled={!sealed || checking}
+        className="h-8 w-full rounded-lg border border-line bg-raised disabled:opacity-50"
+      >
+        {checking ? 'Verificando…' : 'Verificar integridad'}
+      </button>
     </section>
   )
 }

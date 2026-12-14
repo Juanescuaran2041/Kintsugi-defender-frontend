@@ -156,8 +156,8 @@ export interface ScoreResponse {
   score_after: number
   delta: number
   breakdown: {
-    coverage_blocked_detected: number
-    blast_radius_reduction: number
-    detection_time_normalized: number
+    cobertura: number
+    reduccion: number
+    deteccion: number
   }
 }

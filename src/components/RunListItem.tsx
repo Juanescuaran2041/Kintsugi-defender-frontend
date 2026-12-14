@@ -1,70 +1,29 @@
-import type { RunStatus } from '../types/api-types'
+import type { RunStatusResponse } from '../types/api-types'
+import { hora, STATUS_LABELS } from './format'
 
 interface RunListItemProps {
   runId: string
-  status: RunStatus | null
-  mode: string | null
-  createdAt: string | null
+  run: RunStatusResponse | undefined
   isSelected: boolean
-  onSelect: (runId: string) => void
+  onSelect: () => void
 }
 
-const STATUS_COLORS: Record<RunStatus, string> = {
-  pending: 'bg-muted',
-  attacking: 'bg-attack',
-  investigating: 'bg-muted',
-  awaiting_approval: 'bg-muted',
-  applying: 'bg-muted',
-  reattacking: 'bg-muted',
-  scoring: 'bg-muted',
-  completed: 'bg-ok',
-  interrupted: 'bg-attack',
-  failed: 'bg-attack',
-}
-
-export function RunListItem({
-  runId,
-  status,
-  mode,
-  createdAt,
-  isSelected,
-  onSelect,
-}: RunListItemProps) {
-  const shortId = runId.replace(/^mock-/, '').slice(0, 8)
-  const statusColor = status ? STATUS_COLORS[status] : 'bg-muted'
+export function RunListItem({ runId, run, isSelected, onSelect }: RunListItemProps) {
+  const live = run?.status === 'attacking' || run?.status === 'reattacking'
+  const dot = live ? 'bg-attack animate-pulse' : run?.status === 'awaiting_approval' ? 'bg-gold' : 'bg-muted'
 
   return (
     <button
-      onClick={() => onSelect(runId)}
-      className={`
-        flex items-center gap-3 px-3 py-2.5 text-sm
-        transition-colors
-        ${isSelected
-          ? 'bg-raised border-l-2 border-gold text-ink'
-          : 'bg-card border-transparent hover:bg-raised text-ink-2'}
-      `}
-      aria-pressed={isSelected}
+      type="button"
+      onClick={onSelect}
+      aria-current={isSelected}
+      className={`block w-full rounded-lg px-3 py-2 text-left transition-colors ${isSelected ? 'bg-raised' : 'hover:bg-card'}`}
     >
-      <span
-        className={`w-2 h-2 rounded-full ${statusColor}`}
-        aria-label={`Estado: ${status ?? 'desconocido'}`}
-      />
-      <div className="flex-1 min-w-0">
-        <div className="truncate font-mono text-[11px] text-ink">{shortId}</div>
-        <div className="flex items-center gap-1.5 mt-0.5">
-          <span className="text-[10px] text-muted uppercase tracking-wider">
-            {mode ?? '—'}
-          </span>
-          {createdAt && (
-            <span className="text-[10px] text-muted">
-              {new Date(createdAt).toLocaleTimeString([], {
-                hour: '2-digit',
-                minute: '2-digit',
-              })}
-            </span>
-          )}
-        </div>
-      </div>
+      <span className="block truncate font-mono text-xs">{runId.replace(/^mock-/, '').slice(0, 8)}</span>
+      <span className="flex items-center gap-2 text-xs text-muted">
+        <i className={`size-1.5 shrink-0 rounded-full ${dot}`} aria-hidden="true" />
+        {run ? `${STATUS_LABELS[run.status]}, ${hora(run.created_at)}` : 'Sin datos'}
+      </span>
     </button>
   )
 }
