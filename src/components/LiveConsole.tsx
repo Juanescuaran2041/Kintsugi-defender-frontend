@@ -46,7 +46,7 @@ export function LiveConsole() {
   const line = 'grid grid-cols-[64px_72px_1fr] gap-2 py-1'
 
   return (
-    <section className="flex min-h-0 flex-1 flex-col rounded-xl border border-line bg-sidebar">
+    <section aria-label="Consola del run" className="flex min-h-0 flex-1 flex-col rounded-xl border border-line bg-sidebar">
       <div className="flex items-center justify-between border-b border-line px-4 text-[13px]">
         <div role="group" aria-label="Vista de consola" className="flex gap-4">
           {['Consola', 'Chat', 'CLI'].map((label) => (
