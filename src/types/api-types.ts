@@ -14,6 +14,16 @@ export type RunStatus =
 
 export type RunMode = 'live' | 'replay'
 
+export interface ChatMessage {
+  role: 'user' | 'assistant'
+  content: string
+}
+
+export interface ChatRequest {
+  message: string
+  history: ChatMessage[]
+}
+
 export interface CreateRunRequest {
   mode?: RunMode
 }

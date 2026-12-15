@@ -185,6 +185,18 @@ export function createMockAdapter(now: () => number = Date.now): AxiosAdapter {
     const status = statusOf(run, at)
     const done = status === 'completed'
 
+    if (action === 'chat' && config.method === 'post') {
+      const question = typeof body?.message === 'string' ? body.message.trim() : ''
+      if (!question || question.length > 1000) return fail(400, 'VALIDATION_ERROR', 'Pregunta inválida')
+      const { before, after } = scores(run)
+      const summary = veredicto(run, at)?.resumen
+      const score = done ? `El puntaje pasó de ${before} a ${after}.` : 'El puntaje está pendiente.'
+      const pending = run.recommendations.filter((r) => r.estado === 'pendiente').length
+      const details = status === 'awaiting_approval'
+        ? `Quedan ${pending} recomendaciones por decidir.`
+        : summary ?? `Se registraron ${timeline(run, at).length} eventos en esta ejecución.`
+      return reply(200, { answer: /puntaje|puntuación|score/i.test(question) ? score : `${details} ${score}` })
+    }
     if (action === 'status') {
       return reply(200, {
         run_id: run.id,

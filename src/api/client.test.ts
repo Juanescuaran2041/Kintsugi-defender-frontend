@@ -16,6 +16,17 @@ afterEach(() => {
 })
 
 describe('client', () => {
+  it('sends chat to the selected run and rejects empty replies', async () => {
+    const client = await load({ url: 'http://api.test' })
+    const body = { message: '¿Qué pasó?', history: [] }
+    client.api.defaults.adapter = async (config) => {
+      expect(config.url).toBe('/runs/r1/chat')
+      expect(JSON.parse(config.data)).toEqual(body)
+      return { config, data: { answer: ' ' }, status: 200, statusText: '', headers: {} }
+    }
+    await expect(client.askRun('r1', body)).rejects.toThrow('respuesta inválida')
+  })
+
   it('does not send anything without a base URL', async () => {
     const client = await load({})
     const adapter = vi.fn()
