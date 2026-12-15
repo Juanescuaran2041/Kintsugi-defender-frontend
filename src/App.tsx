@@ -74,7 +74,7 @@ function App() {
         <KillSwitchButton key={key} />
         <RunList />
       </nav>
-      <main className="flex min-h-0 flex-col gap-4 px-6 py-4">
+      <main className="flex min-w-0 min-h-0 flex-col gap-4 px-6 py-4">
         <AttackMatrix />
         <LiveConsole />
       </main>

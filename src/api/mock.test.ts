@@ -14,6 +14,16 @@ function setup() {
 }
 
 describe('mock API', () => {
+  it('answers for the selected run and rejects missing runs or empty messages', async () => {
+    const { http } = setup()
+    const { run_id } = (await http.post('/runs', {})).data
+    const path = `/runs/${run_id}/chat`
+    const body = { message: '¿Cuál es el puntaje?', history: [] }
+    expect((await http.post(path, body)).data.answer).toContain('pendiente')
+    await expect(http.post(path, { message: ' ' })).rejects.toMatchObject({ response: { status: 400 } })
+    await expect(http.post('/runs/missing/chat', body)).rejects.toMatchObject({ response: { status: 404 } })
+  })
+
   it.each([
     ['approve', 44],
     ['reject', 23],

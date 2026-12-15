@@ -1,6 +1,7 @@
 import axios, { AxiosError } from 'axios'
 import type {
   ApproveRequest,
+  ChatRequest,
   CreateRunRequest,
   CreateRunResponse,
   DecisionResponse,
@@ -57,6 +58,14 @@ api.interceptors.response.use(undefined, (error: unknown) => {
 })
 
 const run = (runId: string) => `/runs/${encodeURIComponent(runId)}`
+
+export async function askRun(runId: string, body: ChatRequest): Promise<string> {
+  const { data } = await api.post<{ answer: string }>(`${run(runId)}/chat`, body, { timeout: 30_000 })
+  if (typeof data?.answer !== 'string' || !data.answer.trim() || data.answer.length > 2000) {
+    throw new ApiRequestError('El asistente devolvió una respuesta inválida.')
+  }
+  return data.answer.trim()
+}
 
 export const createRun = (body: CreateRunRequest = {}) =>
   api.post<CreateRunResponse>('/runs', body).then((r) => r.data)

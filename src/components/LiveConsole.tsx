@@ -1,4 +1,5 @@
-import { useEffect, useRef } from 'react'
+import { Assistant } from './Assistant'
+import { useEffect, useRef, useState } from 'react'
 import { useDashboard } from '../context/dashboard'
 import type { DecisionAtacante, TechniqueOutcome } from '../types/api-types'
 import { hora, OUTCOME_LABELS, STATUS_LABELS } from './format'
@@ -31,6 +32,7 @@ function Decision({ d }: { d: DecisionAtacante }) {
 }
 
 export function LiveConsole() {
+  const [view, setView] = useState('Consola')
   const { state, statusError } = useDashboard()
   const status = state.runStatusCache[state.selectedRunId ?? '']
   const logRef = useRef<HTMLOListElement>(null)
@@ -39,17 +41,25 @@ export function LiveConsole() {
   useEffect(() => {
     const log = logRef.current
     if (log) log.scrollTop = log.scrollHeight
-  }, [decisiones.length, status?.status, statusError])
+  }, [view, decisiones.length, status?.status, statusError])
 
   const line = 'grid grid-cols-[64px_72px_1fr] gap-2 py-1'
 
   return (
-    <section className="flex min-h-0 flex-1 flex-col rounded-xl border border-line bg-sidebar">
-      <h2 className="flex justify-between border-b border-line px-4 py-3 text-[13px] font-semibold">
-        Consola
+    <section aria-label="Consola del run" className="flex min-h-0 flex-1 flex-col rounded-xl border border-line bg-sidebar">
+      <div className="flex items-center justify-between border-b border-line px-4 text-[13px]">
+        <div role="group" aria-label="Vista de consola" className="flex gap-4">
+          {['Consola', 'Chat', 'CLI'].map((label) => (
+            <button type="button" key={label} aria-pressed={view === label} onClick={() => setView(label)}
+              className="border-b-2 border-transparent py-3 font-semibold text-ink-2 aria-pressed:border-gold aria-pressed:text-ink">
+              {label}
+            </button>
+          ))}
+        </div>
         <span className="font-normal text-muted">{status ? STATUS_LABELS[status.status] : ''}</span>
-      </h2>
-      <ol ref={logRef} className="min-h-0 flex-1 overflow-auto px-4 py-3 font-mono text-xs leading-5" aria-live="polite">
+      </div>
+      <Assistant key={state.selectedRunId} view={view} />
+      <ol hidden={view !== 'Consola'} ref={logRef} className="min-h-0 flex-1 overflow-auto px-4 py-3 font-mono text-xs leading-5" aria-live="polite">
         {!state.selectedRunId && <li className="text-muted">Crea un run para ver al atacante en acción</li>}
         {state.selectedRunId && !status && !statusError && <li className="text-muted">Cargando…</li>}
         {status && (
