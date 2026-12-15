@@ -6,6 +6,7 @@ import { Help } from './components/Help'
 import { KillSwitchButton } from './components/KillSwitchButton'
 import { LiveConsole } from './components/LiveConsole'
 import { RecommendationList } from './components/RecommendationList'
+import { Review } from './components/Review'
 import { RunList } from './components/RunList'
 import { Seam } from './components/Seam'
 import { Timeline } from './components/Timeline'
@@ -71,6 +72,7 @@ function App() {
         <OperatorToken />
       </header>
       <nav aria-label="Runs" className="flex min-h-0 flex-col gap-6 overflow-auto border-r border-line bg-sidebar p-4">
+        <Review />
         <KillSwitchButton key={key} />
         <RunList />
       </nav>

@@ -54,3 +54,14 @@ describe('client', () => {
     expect(authorization).toBe('Bearer secret')
   })
 })
+
+it('requests a prediction outside the run workflow and rejects a malformed result', async () => {
+  const client = await load({ url: 'http://api.test' })
+  const input = { mfa_percent: 60, unencrypted_percent: 25, key_age_days: 120 }
+  client.api.defaults.adapter = async (config) => {
+    expect(config.url).toBe('/review')
+    expect(JSON.parse(config.data)).toEqual(input)
+    return { config, data: { probability: 1.5 }, status: 200, statusText: '', headers: {} }
+  }
+  await expect(client.predictReview(input)).rejects.toThrow('no es válida')
+})

@@ -10,6 +10,14 @@ Hackathon AWS desde Cero · Código Facilito + AWS · diciembre 2026
 
 </div>
 
+## Predicción para la próxima revisión
+
+En la [demo](https://d2bn37jax1bgvb.cloudfront.net), ingresa el token de operador y abre **Predecir riesgo**. No necesitas iniciar un ejercicio. Indica el porcentaje de cuentas con verificación en dos pasos, el porcentaje de recursos sin cifrar y la antigüedad en días de la clave más antigua. Pulsa **Calcular y recomendar**.
+
+Ejemplo educativo con datos sintéticos. Con valores de 60 %, 25 % y 120 días, el modelo estima un 23,5 % de probabilidad de que la próxima revisión requiera correcciones. Cambia los valores a 95 %, 5 % y 30 días para comparar escenarios. La estimación baja al 3,4 %. La diferencia describe el comportamiento del modelo. No mide el efecto causal de una intervención ni la probabilidad de sufrir un ataque.
+
+La predicción requiere la API real. Con `VITE_MOCK=1` el panel explica esta limitación y desactiva el cálculo. Consulta el [modelo y sus límites](https://github.com/Juanescuaran2041/Kintsugi-defender-backend/blob/main/docs/prediccion.md).
+
 ## Demo
 
 | | |

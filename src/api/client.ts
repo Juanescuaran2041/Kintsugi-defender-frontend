@@ -96,3 +96,23 @@ export const activateKillSwitch = (body: KillSwitchRequest) =>
   api.post<KillSwitchResponse>('/killswitch', body).then((r) => r.data)
 
 export const getScore = (runId: string) => api.get<ScoreResponse>(`${run(runId)}/score`).then((r) => r.data)
+
+export interface ReviewResult {
+  probability: number
+  action: string
+  explanation: string | null
+  synthetic: true
+  job: string
+  metrics: { train: number; test: number; roc_auc: number }
+}
+
+export async function predictReview(body: { mfa_percent: number; unencrypted_percent: number; key_age_days: number }) {
+  const { data } = await api.post<ReviewResult>('/review', body, { timeout: 25_000 })
+  if (!Number.isFinite(data?.probability) || data.probability < 0 || data.probability > 1 ||
+      data.synthetic !== true || typeof data.action !== 'string' || !data.action.trim() ||
+      !(data.explanation === null || typeof data.explanation === 'string') ||
+      !Number.isFinite(data.metrics?.roc_auc) || typeof data.job !== 'string') {
+    throw new ApiRequestError('La predicción recibida no es válida.')
+  }
+  return data
+}
