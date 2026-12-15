@@ -49,7 +49,7 @@ export function LiveConsole() {
     <section className="flex min-h-0 flex-1 flex-col rounded-xl border border-line bg-sidebar">
       <div className="flex items-center justify-between border-b border-line px-4 text-[13px]">
         <div role="group" aria-label="Vista de consola" className="flex gap-4">
-          {['Consola', 'Chat'].map((label) => (
+          {['Consola', 'Chat', 'CLI'].map((label) => (
             <button type="button" key={label} aria-pressed={view === label} onClick={() => setView(label)}
               className="border-b-2 border-transparent py-3 font-semibold text-ink-2 aria-pressed:border-gold aria-pressed:text-ink">
               {label}
@@ -58,7 +58,7 @@ export function LiveConsole() {
         </div>
         <span className="font-normal text-muted">{status ? STATUS_LABELS[status.status] : ''}</span>
       </div>
-      <Assistant key={state.selectedRunId} runId={state.selectedRunId} visible={view === 'Chat'} />
+      <Assistant key={state.selectedRunId} view={view} />
       <ol hidden={view !== 'Consola'} ref={logRef} className="min-h-0 flex-1 overflow-auto px-4 py-3 font-mono text-xs leading-5" aria-live="polite">
         {!state.selectedRunId && <li className="text-muted">Crea un run para ver al atacante en acción</li>}
         {state.selectedRunId && !status && !statusError && <li className="text-muted">Cargando…</li>}

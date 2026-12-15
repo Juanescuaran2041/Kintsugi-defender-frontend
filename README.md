@@ -66,6 +66,21 @@ Antes de cada commit: `npm run lint && npm run build && npm test`
 
 El token de operador se escribe en la propia aplicación; nunca va en el código ni en el build.
 
+## Chat y CLI web
+
+Selecciona un run y abre Chat o CLI en el panel central. El chat y `ask` comparten los tres últimos intercambios completos. Al cambiar de ejecución se descarta la conversación. Evita introducir secretos.
+
+| Comando | Resultado |
+|---|---|
+| `help` | Ayuda local, incluso sin run |
+| `status` | Último estado recibido por el dashboard |
+| `timeline` | Eventos registrados |
+| `recommendations` | Recomendaciones y decisiones |
+| `score` | Puntaje inicial y final |
+| `ask ¿Qué cambió?` | Pregunta al asistente |
+
+Con `VITE_MOCK=1` las respuestas se calculan localmente. Para el chat real se requiere `POST /runs/{runId}/chat` en la API configurada. El cliente envía `{"message":"¿Qué cambió?","history":[]}` y espera `{"answer":"..."}`. Cada par de historial incluye mensajes con `role` (`user`, `assistant`) y `content`. Los resultados de los otros comandos quedan fuera del historial.
+
 ## Despliegue
 
 El sitio (S3 privado + CloudFront) lo crea el stack CDK del backend:

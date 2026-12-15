@@ -1,28 +1,46 @@
 import { useState } from 'react'
 import { askRun } from '../api/client'
-import type { ChatMessage } from '../types/api-types'
+import type { ChatMessage, RunStatusResponse } from '../types/api-types'
+import { runCommand } from './commands'
 
-export function useChat(runId: string | null) {
-  const [messages, setMessages] = useState<ChatMessage[]>([])
+interface Turn {
+  input: string
+  answer: string
+  cli: boolean
+  question?: string
+}
+
+export function useChat(runId: string | null, status?: RunStatusResponse) {
+  const [turns, setTurns] = useState<Turn[]>([])
   const [pending, setPending] = useState('')
   const [error, setError] = useState('')
 
-  async function send(text: string) {
-    const message = text.trim()
-    if (!runId || !message || message.length > 1000 || pending) return false
-    setPending(message)
+  async function send(text: string, cli: boolean) {
+    const input = text.trim()
+    if (!input || pending) return false
+    let question: string | undefined
+    const ask = (message: string) => {
+      if (!runId || message.length > 1000) throw new Error('Selecciona un run y escribe hasta 1000 caracteres.')
+      question = message
+      const history = turns.filter((t) => t.question !== undefined).slice(-3).flatMap<ChatMessage>((t) => [
+        { role: 'user', content: t.question! },
+        { role: 'assistant', content: t.answer },
+      ])
+      return askRun(runId, { message, history })
+    }
+    setPending(input)
     setError('')
     try {
-      const answer = await askRun(runId, { message, history: messages.slice(-6) })
-      setMessages([...messages, { role: 'user', content: message }, { role: 'assistant', content: answer }])
+      const answer = await (cli ? runCommand(input, runId, status, ask) : ask(input))
+      setTurns([...turns, { input, answer, cli, question }])
       return true
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'No se pudo consultar el asistente.')
+      setError(err instanceof Error ? err.message : 'No se pudo completar la consulta.')
       return false
     } finally {
       setPending('')
     }
   }
 
-  return { messages, pending, error, send }
+  return { turns, pending, error, send }
 }
